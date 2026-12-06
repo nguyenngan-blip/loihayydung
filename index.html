@@ -1518,9 +1518,40 @@ async function updateMaterialStatus(materialId, nextStatus) {
             document.getElementById('modalUsageText').innerHTML = `<strong>Hướng dẫn cách sử dụng:</strong> ${usage || 'Giáo viên trình chiếu học liệu trong hoạt động khởi động hoặc luyện tập, tổ chức cho học sinh thảo luận nhóm và đóng vai xử lý tình huống.'}`;
             
             const previewBox = document.getElementById('modalPreviewBox');
-            if (linkUrl && (linkUrl.includes('youtube.com') || linkUrl.includes('youtu.be') || linkUrl.includes('drive.google.com'))) {
-                let embedUrl = linkUrl;
-                if (linkUrl.includes('watch?v=')) embedUrl = linkUrl.replace('watch?v=', 'embed/');
+           if (linkUrl && (
+    linkUrl.includes('youtube.com') ||
+    linkUrl.includes('youtu.be') ||
+    linkUrl.includes('drive.google.com')
+)) {
+    let embedUrl = linkUrl.trim();
+
+    // Chuyển link YouTube sang dạng nhúng
+    if (embedUrl.includes('youtube.com/watch?v=')) {
+        const videoId = new URL(embedUrl).searchParams.get('v');
+        embedUrl = `https://www.youtube.com/embed/${videoId}`;
+    } 
+    else if (embedUrl.includes('youtu.be/')) {
+        const videoId = new URL(embedUrl).pathname.split('/').filter(Boolean)[0];
+        embedUrl = `https://www.youtube.com/embed/${videoId}`;
+    }
+
+    // Chuyển link Google Drive sang dạng xem trước
+    else if (embedUrl.includes('drive.google.com')) {
+        const url = new URL(embedUrl);
+        let fileId = '';
+
+        const match = url.pathname.match(/\/file\/d\/([^/]+)/);
+
+        if (match) {
+            fileId = match[1];
+        } else {
+            fileId = url.searchParams.get('id') || '';
+        }
+
+        if (fileId) {
+            embedUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+        }
+    }
                 previewBox.innerHTML = `
                     <div class="aspect-video bg-slate-800 rounded-lg overflow-hidden border border-slate-700">
                         <iframe src="${embedUrl}" class="w-full h-full border-0" allowfullscreen></iframe>
