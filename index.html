@@ -1224,7 +1224,29 @@ window.firebaseLoadMaterials = (callback) => {
     );
 };
 
+// ĐỌC BÀI VIẾT GÓC CHIA SẺ TỪ FIREBASE
+window.firebaseLoadConfessions = (callback) => {
+    onValue(
+        ref(db, "confessionPosts"),
 
+        (snapshot) => {
+            callback(snapshot.val());
+        },
+
+        (error) => {
+            console.error(
+                "Lỗi đọc dữ liệu Góc chia sẻ:",
+                error
+            );
+
+            window.dispatchEvent(
+                new CustomEvent("firebase-data-error", {
+                    detail: error
+                })
+            );
+        }
+    );
+};
 window.dispatchEvent(new Event("firebase-ready"));
 
     </script>
@@ -1363,9 +1385,8 @@ function toggleMobileMenu() {
     }
 }
 
+// CẬP NHẬT TRẠNG THÁI HỌC LIỆU
 async function updateMaterialStatus(materialId, nextStatus) {
-    // Giữ nguyên toàn bộ phần xử lý bên dưới
-}
     if (!isAdminLoggedIn) {
         showToast('Bạn cần đăng nhập Admin!', 'warning');
         return;
@@ -1394,10 +1415,11 @@ async function updateMaterialStatus(materialId, nextStatus) {
         : 'Đã từ chối';
 
     try {
+        if (typeof window.firebaseSaveMaterials !== 'function') {
+            throw new Error('Firebase chưa khởi tạo chức năng lưu học liệu.');
+        }
 
-        await window.firebaseSaveMaterials(
-            myUploadedMaterials
-        );
+        await window.firebaseSaveMaterials(myUploadedMaterials);
 
         renderAdminDashboard();
         renderPublicMaterials();
@@ -1411,14 +1433,13 @@ async function updateMaterialStatus(materialId, nextStatus) {
         );
 
     } catch (error) {
-
         material.approvalStatus = oldStatus;
         material.status = oldLabel;
 
-        console.error(error);
+        console.error('Lỗi cập nhật học liệu:', error);
 
         showToast(
-            'Không thể cập nhật dữ liệu Firebase!',
+            'Không thể cập nhật dữ liệu Firebase. Hãy kiểm tra quyền ghi dữ liệu!',
             'error'
         );
     }
