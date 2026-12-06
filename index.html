@@ -1187,6 +1187,13 @@
         window.dbSet = set;
         window.dbPush = push;
         window.dbOnValue = onValue;
+        window.firebaseSaveMaterials = (data) =>
+    set(ref(db, "materials"), data);
+
+window.firebaseSaveConfessions = (data) =>
+    set(ref(db, "confessionPosts"), data);
+
+window.dispatchEvent(new Event("firebase-ready"));
     </script>
 
     <!-- JAVASCRIPT XỬ LÝ -->
@@ -1224,6 +1231,44 @@
         let currentAdminFilter = 'pending';
         let myUploadedMaterials = [];
         let confessionPosts = [
+            // ĐỌC DỮ LIỆU TỪ FIREBASE
+window.addEventListener("firebase-ready", () => {
+
+    // Đọc danh sách học liệu
+    window.dbOnValue(
+        window.dbRef(window.db, "materials"),
+        (snapshot) => {
+            if (snapshot.exists()) {
+                const data = snapshot.val();
+
+                myUploadedMaterials = Array.isArray(data)
+                    ? data
+                    : Object.values(data);
+
+                renderMyUploadedList();
+                renderAdminDashboard();
+                renderPublicMaterials();
+            }
+        }
+    );
+
+    // Đọc bài đăng ở Góc chia sẻ tâm sự
+    window.dbOnValue(
+        window.dbRef(window.db, "confessionPosts"),
+        (snapshot) => {
+            if (snapshot.exists()) {
+                const data = snapshot.val();
+
+                confessionPosts = Array.isArray(data)
+                    ? data
+                    : Object.values(data);
+
+                renderConfessionPosts();
+            }
+        }
+    );
+
+});
             {
                 id: 'post-init-1',
                 author: 'Ban Quản Trị UEd',
@@ -1459,7 +1504,9 @@
             };
 
             confessionPosts.unshift(newPost);
-            renderConfessionPosts();
+            window.firebaseSaveConfessions(confessionPosts);
+            renderConfessionPosts(); 
+            window.firebaseSaveConfessions(confessionPosts);
             event.target.reset();
             closeModal('createQuestionModal');
             showToast('Đăng câu chuyện / tâm sự lên góc chia sẻ thành công!', 'success');
@@ -1496,7 +1543,7 @@
                 author: loggedInUser ? loggedInUser.name : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Đồng nghiệp UEd'),
                 text: text,
                 time: 'Vừa xong'
-            });
+            }); window.firebaseSaveConfessions(confessionPosts);
             renderConfessionPosts();
             showToast('Đã gửi bình luận chia sẻ!', 'success');
         }
@@ -1710,7 +1757,8 @@
             const item = myUploadedMaterials.find(m => m.id === id);
             if (!item) return;
             item.approvalStatus = newStatus;
-            item.status = newStatus === 'approved' ? 'Đã phê duyệt & Công khai' : 'Bị từ chối bởi Admin';
+            item.status = newStatus === 'approved' ? 'Đã phê duyệt & Công khai' : 'Bị từ chối bởi Admin'; 
+            window.firebaseSaveMaterials(myUploadedMaterials);
             renderAdminDashboard();
             renderMyUploadedList();
             renderPublicMaterials();
@@ -1749,8 +1797,7 @@
                 approvalStatus: initialApproval,
                 status: isAdminLoggedIn ? 'Đã phê duyệt & Công khai' : 'Đang chờ Admin kiểm duyệt',
                 downloads: 0
-            });
-
+            }); window.firebaseSaveMaterials(myUploadedMaterials);
             renderMyUploadedList();
             renderAdminDashboard();
             renderPublicMaterials();
