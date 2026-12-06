@@ -1187,13 +1187,29 @@
         window.dbSet = set;
         window.dbPush = push;
         window.dbOnValue = onValue;
-        window.firebaseSaveMaterials = (data) =>
+       
+window.firebaseSaveMaterials = (data) =>
     set(ref(db, "materials"), data);
 
 window.firebaseSaveConfessions = (data) =>
     set(ref(db, "confessionPosts"), data);
 
+// ĐỌC DỮ LIỆU HỌC LIỆU TỪ FIREBASE
+window.firebaseLoadMaterials = (callback) => {
+    onValue(ref(db, "materials"), (snapshot) => {
+        callback(snapshot.val());
+    });
+};
+
+// ĐỌC DỮ LIỆU GÓC TÂM SỰ TỪ FIREBASE
+window.firebaseLoadConfessions = (callback) => {
+    onValue(ref(db, "confessionPosts"), (snapshot) => {
+        callback(snapshot.val());
+    });
+};
+
 window.dispatchEvent(new Event("firebase-ready"));
+
     </script>
 
     <!-- JAVASCRIPT XỬ LÝ -->
@@ -1231,44 +1247,7 @@ window.dispatchEvent(new Event("firebase-ready"));
         let currentAdminFilter = 'pending';
         let myUploadedMaterials = [];
         let confessionPosts = [
-            // ĐỌC DỮ LIỆU TỪ FIREBASE
-window.addEventListener("firebase-ready", () => {
-
-    // Đọc danh sách học liệu
-    window.dbOnValue(
-        window.dbRef(window.db, "materials"),
-        (snapshot) => {
-            if (snapshot.exists()) {
-                const data = snapshot.val();
-
-                myUploadedMaterials = Array.isArray(data)
-                    ? data
-                    : Object.values(data);
-
-                renderMyUploadedList();
-                renderAdminDashboard();
-                renderPublicMaterials();
-            }
-        }
-    );
-
-    // Đọc bài đăng ở Góc chia sẻ tâm sự
-    window.dbOnValue(
-        window.dbRef(window.db, "confessionPosts"),
-        (snapshot) => {
-            if (snapshot.exists()) {
-                const data = snapshot.val();
-
-                confessionPosts = Array.isArray(data)
-                    ? data
-                    : Object.values(data);
-
-                renderConfessionPosts();
-            }
-        }
-    );
-
-});
+          
             {
                 id: 'post-init-1',
                 author: 'Ban Quản Trị UEd',
@@ -1287,6 +1266,36 @@ window.addEventListener("firebase-ready", () => {
         ];
         let currentTopicFilter = 'all';
         let deferredPrompt = null;
+        
+// KẾT NỐI VÀ ĐỒNG BỘ DỮ LIỆU TỪ FIREBASE
+window.addEventListener("firebase-ready", () => {
+
+    // Đọc và đồng bộ danh sách học liệu
+    window.firebaseLoadMaterials((data) => {
+        if (data !== null) {
+            myUploadedMaterials = Array.isArray(data)
+                ? data
+                : Object.values(data);
+        }
+
+        renderMyUploadedList();
+        renderAdminDashboard();
+        renderPublicMaterials();
+    });
+
+    // Đọc và đồng bộ bài viết trong Góc tâm sự
+    window.firebaseLoadConfessions((data) => {
+        if (data !== null) {
+            confessionPosts = Array.isArray(data)
+                ? data
+                : Object.values(data);
+        }
+
+        renderConfessionPosts();
+    });
+
+});
+
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -1481,72 +1490,174 @@ window.addEventListener("firebase-ready", () => {
             showToast('Đã đặt lại tất cả bộ lọc.', 'info');
         }
 
-        function handleCreateQuestion(event) {
-            event.preventDefault();
-            const title = document.getElementById('newQTitle').value.trim();
-            const mood = document.getElementById('newQMood').value;
-            const qText = document.getElementById('newQText').value.trim();
-            const fileInput = document.getElementById('newQFile');
-            const hasFile = fileInput && fileInput.files && fileInput.files[0];
-            const fileName = hasFile ? fileInput.files[0].name : '';
+       
+async function handleCreateQuestion(event) {
+    event.preventDefault();
 
-            const newPost = {
-                id: 'post-' + Date.now(),
-                author: loggedInUser ? loggedInUser.name : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Giáo viên / Thành viên'),
-                time: 'Vừa xong',
-                mood: mood,
-                title: title,
-                content: qText,
-                fileName: fileName,
-                reactions: { heart: 1, warm: 0, clap: 0, hug: 0 },
-                userReacted: 'heart',
-                comments: []
-            };
+    const title = document.getElementById('newQTitle').value.trim();
+    const mood = document.getElementById('newQMood').value;
+    const qText = document.getElementById('newQText').value.trim();
+    const fileInput = document.getElementById('newQFile');
+    const hasFile = fileInput && fileInput.files && fileInput.files[0];
+    const fileName = hasFile ? fileInput.files[0].name : '';
 
-            confessionPosts.unshift(newPost);
-            window.firebaseSaveConfessions(confessionPosts);
-            renderConfessionPosts(); 
-            window.firebaseSaveConfessions(confessionPosts);
-            event.target.reset();
-            closeModal('createQuestionModal');
-            showToast('Đăng câu chuyện / tâm sự lên góc chia sẻ thành công!', 'success');
+    const newPost = {
+        id: 'post-' + Date.now(),
+        author: loggedInUser ? loggedInUser.name : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Giáo viên / Thành viên'),
+        time: 'Vừa xong',
+        mood: mood,
+        title: title,
+        content: qText,
+        fileName: fileName,
+        reactions: { heart: 1, warm: 0, clap: 0, hug: 0 },
+        userReacted: 'heart',
+        comments: []
+    };
+
+    // Thêm bài viết vào danh sách
+    confessionPosts.unshift(newPost);
+
+    try {
+        // Chỉ lưu Firebase một lần
+        await window.firebaseSaveConfessions(confessionPosts);
+
+        renderConfessionPosts();
+        event.target.reset();
+        closeModal('createQuestionModal');
+
+        showToast(
+            'Đăng câu chuyện / tâm sự thành công!',
+            'success'
+        );
+
+    } catch (error) {
+        // Nếu lưu thất bại, bỏ bài viết vừa thêm khỏi danh sách
+        confessionPosts = confessionPosts.filter(
+            post => post.id !== newPost.id
+        );
+
+        renderConfessionPosts();
+
+        console.error('Lỗi lưu bài viết lên Firebase:', error);
+
+        showToast(
+            'Không thể lưu bài viết. Vui lòng kiểm tra kết nối Firebase!',
+            'error'
+        );
+    }
+}
+
+       
+async function reactToConfession(postId, reactionType) {
+    const post = confessionPosts.find(p => p.id === postId);
+    if (!post) return;
+
+    const previousPost = JSON.parse(JSON.stringify(post));
+
+    const validReactions = ['heart', 'warm', 'clap', 'hug'];
+    if (!validReactions.includes(reactionType)) return;
+
+    if (!post.reactions) {
+        post.reactions = {
+            heart: 0,
+            warm: 0,
+            clap: 0,
+            hug: 0
+        };
+    }
+
+    if (post.userReacted === reactionType) {
+        post.reactions[reactionType] = Math.max(
+            0,
+            (post.reactions[reactionType] || 0) - 1
+        );
+        post.userReacted = null;
+
+    } else {
+        if (post.userReacted && validReactions.includes(post.userReacted)) {
+            post.reactions[post.userReacted] = Math.max(
+                0,
+                (post.reactions[post.userReacted] || 0) - 1
+            );
         }
 
-        function reactToConfession(postId, reactionType) {
-            const post = confessionPosts.find(p => p.id === postId);
-            if (!post) return;
-            if (post.userReacted === reactionType) {
-                post.reactions[reactionType] = Math.max(0, post.reactions[reactionType] - 1);
-                post.userReacted = null;
-            } else {
-                if (post.userReacted) {
-                    post.reactions[post.userReacted] = Math.max(0, post.reactions[post.userReacted] - 1);
-                }
-                post.reactions[reactionType] += 1;
-                post.userReacted = reactionType;
-            }
-            renderConfessionPosts();
-        }
+        post.reactions[reactionType] =
+            (post.reactions[reactionType] || 0) + 1;
 
-        function addConfessionComment(event, postId) {
-            event.preventDefault();
-            const input = document.getElementById('comment-input-' + postId);
-            if (!input) return;
-            const text = input.value.trim();
-            if (!text) {
-                showToast('Vui lòng nhập nội dung bình luận chia sẻ!', 'warning');
-                return;
-            }
-            const post = confessionPosts.find(p => p.id === postId);
-            if (!post) return;
-            post.comments.push({
-                author: loggedInUser ? loggedInUser.name : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Đồng nghiệp UEd'),
-                text: text,
-                time: 'Vừa xong'
-            }); window.firebaseSaveConfessions(confessionPosts);
-            renderConfessionPosts();
-            showToast('Đã gửi bình luận chia sẻ!', 'success');
-        }
+        post.userReacted = reactionType;
+    }
+
+    renderConfessionPosts();
+
+    try {
+        await window.firebaseSaveConfessions(confessionPosts);
+    } catch (error) {
+        Object.assign(post, previousPost);
+        renderConfessionPosts();
+
+        console.error('Lỗi lưu cảm xúc:', error);
+        showToast('Không thể lưu cảm xúc. Vui lòng thử lại!', 'error');
+    }
+}
+
+
+       
+async function addConfessionComment(event, postId) {
+    event.preventDefault();
+
+    const input = document.getElementById('comment-input-' + postId);
+    if (!input) return;
+
+    const commentText = input.value.trim();
+
+    if (!commentText) {
+        showToast('Vui lòng nhập nội dung bình luận chia sẻ!', 'warning');
+        return;
+    }
+
+    const post = confessionPosts.find(p => p.id === postId);
+    if (!post) return;
+
+    // Đảm bảo bài viết có danh sách bình luận
+    if (!Array.isArray(post.comments)) {
+        post.comments = [];
+    }
+
+    // Tạo bình luận mới
+    const newComment = {
+        author: loggedInUser
+            ? loggedInUser.name
+            : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Đồng nghiệp UEd'),
+        text: commentText,
+        time: 'Vừa xong'
+    };
+
+    // Thêm bình luận vào bài viết
+    post.comments.push(newComment);
+
+    try {
+        // Lưu danh sách bài viết và bình luận lên Firebase
+        await window.firebaseSaveConfessions(confessionPosts);
+
+        renderConfessionPosts();
+
+        showToast('Đã gửi bình luận chia sẻ!', 'success');
+
+    } catch (error) {
+        // Xóa bình luận vừa thêm nếu lưu thất bại
+        post.comments.pop();
+
+        renderConfessionPosts();
+
+        console.error('Lỗi lưu bình luận lên Firebase:', error);
+
+        showToast(
+            'Không thể gửi bình luận. Vui lòng thử lại!',
+            'error'
+        );
+    }
+}
+
 
         function renderConfessionPosts() {
             const container = document.getElementById('practiceQuestionsContainer');
@@ -1753,62 +1864,146 @@ window.addEventListener("firebase-ready", () => {
             }).join('');
         }
 
-        function updateMaterialStatus(id, newStatus) {
-            const item = myUploadedMaterials.find(m => m.id === id);
-            if (!item) return;
-            item.approvalStatus = newStatus;
-            item.status = newStatus === 'approved' ? 'Đã phê duyệt & Công khai' : 'Bị từ chối bởi Admin'; 
-            window.firebaseSaveMaterials(myUploadedMaterials);
-            renderAdminDashboard();
-            renderMyUploadedList();
-            renderPublicMaterials();
-            if (newStatus === 'approved') {
-                showToast('Đã phê duyệt học liệu! Học liệu đã hiển thị công khai trong Kho học liệu.', 'success');
-            } else {
-                showToast('Đã chuyển học liệu sang danh sách Từ chối.', 'warning');
-            }
+       
+async function addConfessionComment(event, postId) {
+    event.preventDefault();
+
+    const input = document.getElementById('comment-input-' + postId);
+    if (!input) return;
+
+    const commentText = input.value.trim();
+
+    if (!commentText) {
+        showToast('Vui lòng nhập nội dung bình luận chia sẻ!', 'warning');
+        return;
+    }
+
+    const post = confessionPosts.find(p => p.id === postId);
+    if (!post) return;
+
+    // Đảm bảo bài viết có danh sách bình luận
+    if (!Array.isArray(post.comments)) {
+        post.comments = [];
+    }
+
+    // Tạo bình luận mới
+    const newComment = {
+        author: loggedInUser
+            ? loggedInUser.name
+            : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Đồng nghiệp UEd'),
+        text: commentText,
+        time: 'Vừa xong'
+    };
+
+    // Thêm bình luận vào bài viết
+    post.comments.push(newComment);
+
+    try {
+        // Lưu danh sách bài viết và bình luận lên Firebase
+        await window.firebaseSaveConfessions(confessionPosts);
+
+        renderConfessionPosts();
+
+        showToast('Đã gửi bình luận chia sẻ!', 'success');
+
+    } catch (error) {
+        // Xóa bình luận vừa thêm nếu lưu thất bại
+        post.comments.pop();
+
+        renderConfessionPosts();
+
+        console.error('Lỗi lưu bình luận lên Firebase:', error);
+
+        showToast(
+            'Không thể gửi bình luận. Vui lòng thử lại!',
+            'error'
+        );
+    }
+}
+
+
+       
+async function handleUpload(event) {
+    event.preventDefault();
+
+    const title = document.getElementById('upTitle').value.trim();
+    const desc = document.getElementById('upDesc').value.trim();
+    const goal = document.getElementById('upGoal').value.trim();
+    const target = document.getElementById('upTarget').value;
+    const usage = document.getElementById('upUsage').value.trim();
+    const topic = document.getElementById('upTopic').value;
+    const type = document.getElementById('upType').value;
+    const link = document.getElementById('upLink').value.trim();
+
+    const initialApproval = isAdminLoggedIn ? 'approved' : 'pending';
+
+    // Tạo học liệu mới
+    const newMaterial = {
+        id: 'mat-' + Date.now(),
+        title: title,
+        desc: desc,
+        goal: goal,
+        target: target,
+        usage: usage,
+        topic: topic,
+        type: type,
+        link: link,
+        author: loggedInUser
+            ? loggedInUser.name
+            : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Giáo viên đóng góp'),
+        approvalStatus: initialApproval,
+        status: isAdminLoggedIn
+            ? 'Đã phê duyệt & Công khai'
+            : 'Đang chờ Admin kiểm duyệt',
+        downloads: 0
+    };
+
+    // Thêm học liệu vào đầu danh sách
+    myUploadedMaterials.unshift(newMaterial);
+    hasUploaded = true;
+
+    try {
+        // Lưu danh sách học liệu lên Firebase
+        await window.firebaseSaveMaterials(myUploadedMaterials);
+
+        renderMyUploadedList();
+        renderAdminDashboard();
+        renderPublicMaterials();
+
+        event.target.reset();
+        closeModal('uploadModal');
+
+        if (isAdminLoggedIn) {
+            showToast(
+                '🎉 Đã đăng tải và công khai học liệu lên hệ thống!',
+                'success'
+            );
+        } else {
+            showToast(
+                '🎉 Đóng góp học liệu thành công! Học liệu đã được gửi tới Trang Quản Trị Admin để kiểm duyệt.',
+                'success'
+            );
         }
 
-        function handleUpload(event) {
-            event.preventDefault();
-            const title = document.getElementById('upTitle').value.trim();
-            const desc = document.getElementById('upDesc').value.trim();
-            const goal = document.getElementById('upGoal').value.trim();
-            const target = document.getElementById('upTarget').value;
-            const usage = document.getElementById('upUsage').value.trim();
-            const topic = document.getElementById('upTopic').value;
-            const type = document.getElementById('upType').value;
-            const link = document.getElementById('upLink').value.trim();
-            hasUploaded = true;
-            
-            const initialApproval = isAdminLoggedIn ? 'approved' : 'pending';
+    } catch (error) {
+        // Xóa học liệu vừa thêm nếu Firebase lưu thất bại
+        myUploadedMaterials = myUploadedMaterials.filter(
+            material => material.id !== newMaterial.id
+        );
 
-            myUploadedMaterials.unshift({
-                id: 'mat-' + Date.now(),
-                title: title,
-                desc: desc,
-                goal: goal,
-                target: target,
-                usage: usage,
-                topic: topic,
-                type: type,
-                link: link,
-                author: loggedInUser ? loggedInUser.name : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Giáo viên đóng góp'),
-                approvalStatus: initialApproval,
-                status: isAdminLoggedIn ? 'Đã phê duyệt & Công khai' : 'Đang chờ Admin kiểm duyệt',
-                downloads: 0
-            }); window.firebaseSaveMaterials(myUploadedMaterials);
-            renderMyUploadedList();
-            renderAdminDashboard();
-            renderPublicMaterials();
-            event.target.reset();
-            closeModal('uploadModal');
-            if (isAdminLoggedIn) {
-                showToast('🎉 Đã đăng tải và công khai học liệu lên hệ thống!', 'success');
-            } else {
-                showToast('🎉 Đóng góp học liệu thành công! Học liệu đã được gửi tới Trang Quản Trị Admin để kiểm duyệt.', 'success');
-            }
-        }
+        renderMyUploadedList();
+        renderAdminDashboard();
+        renderPublicMaterials();
+
+        console.error('Lỗi lưu học liệu lên Firebase:', error);
+
+        showToast(
+            'Không thể lưu học liệu. Vui lòng kiểm tra kết nối Firebase!',
+            'error'
+        );
+    }
+}
+
 
         function renderPublicMaterials() {
             const approved = myUploadedMaterials.filter(m => m.approvalStatus === 'approved');
