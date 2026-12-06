@@ -126,7 +126,7 @@
                 </button>
                 <!-- Nút Quản trị Admin trên Navbar khi đã đăng nhập Admin -->
                 <button onclick="checkAdminAccess()" id="navAdminBtn" class="hidden nav-btn px-4 py-2 rounded-xl text-purple-700 bg-purple-50 hover:bg-purple-100 transition cursor-pointer font-bold flex items-center gap-1">
-                    <i class="fa-solid fa-shield-halved"></i> Quản trị Admin <span class="bg-amber-400 text-slate-900 text-[10px] px-1.5 py-0.2 rounded-full font-black" id="adminBadgeCount">0</span>
+                    <i class="fa-solid fa-shield-halved"></i> Trang Quản Trị <span class="bg-amber-400 text-slate-900 text-[10px] px-1.5 py-0.2 rounded-full font-black" id="adminBadgeCount">0</span>
                 </button>
             </nav>
 
@@ -662,7 +662,7 @@
                 <div>
                     <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">Không gian sẻ chia</span>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-text mt-1">Góc Chia Sẻ Tâm Sự Các Câu Chuyện</h1>
-                    <p class="text-xs sm:text-sm text-brand-muted">Nơi giáo viên và học sinh chia sẻ những câu chuyện thực tế, bài học ứng xử và tâm sự đáng nhớ!</p>
+                    <p class="text-xs sm:text-sm text-brand-muted">Nơi giáo viên và học sinh chia sẻ những câu chuyện thực tế, bày tỏ cảm xúc và bình luận động viên nhau!</p>
                 </div>
                 <button onclick="openModal('createQuestionModal')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-btn text-xs shadow-soft transition cursor-pointer flex items-center gap-2">
                     <i class="fa-solid fa-pen-nib"></i> Đăng bài tâm sự / câu chuyện mới
@@ -671,26 +671,7 @@
 
             <!-- Khu vực hiển thị danh sách câu chuyện / tâm sự -->
             <div id="practiceQuestionsContainer" class="space-y-6 max-w-3xl mx-auto">
-                <div class="bg-white rounded-card p-6 sm:p-8 shadow-soft border border-brand-border space-y-4 relative">
-                    <span class="absolute top-4 right-4 bg-emerald-100 text-emerald-800 font-bold text-[10px] px-3 py-1 rounded-full">
-                        <i class="fa-solid fa-face-smile text-amber-500 mr-1"></i> 😊 Vui vẻ & Ấm áp
-                    </span>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-primary to-blue-700 text-white flex items-center justify-center font-black text-xs shadow-sm">UEd</div>
-                        <div>
-                            <h4 class="font-bold text-brand-text text-sm">Ban Quản Trị UEd</h4>
-                            <p class="text-[11px] text-brand-muted">Chia sẻ gần đây</p>
-                        </div>
-                    </div>
-                    <h3 class="font-bold text-slate-900 text-base">Câu chuyện đầu tuần: Lời xin lỗi diệu kỳ</h3>
-                    <p class="text-slate-800 text-xs leading-relaxed">
-                        "Hôm nay trong giờ ra chơi, em bé Nam vô tình làm rơi sách của bạn An. Thay vì bỏ chạy, Nam đã dõng dạc nói lời xin lỗi và cùng bạn nhặt sách lên. Một hành động nhỏ nhưng kết nối tình bạn thật đẹp!"
-                    </p>
-                    <div class="flex items-center gap-4 text-xs text-brand-muted pt-2 border-t border-brand-border">
-                        <button onclick="showToast('Đã thả tim bài viết!', 'success')" class="hover:text-rose-600 flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-heart text-rose-500"></i> Thích (15)</button>
-                        <span><i class="fa-solid fa-comment mr-1 text-brand-primary"></i> 2 bình luận</span>
-                    </div>
-                </div>
+                <!-- Danh sách bài viết tâm sự sẽ được render tự động qua JS để hỗ trợ bộc lộ cảm xúc & bình luận trực tiếp -->
             </div>
         </div>
 
@@ -746,6 +727,80 @@
                 <h3 class="font-bold text-sm text-brand-text" id="dashListTitle">Danh sách học liệu bạn đã đóng góp</h3>
                 <div id="myUploadedList" class="space-y-3">
                     <p class="text-xs text-slate-500">Chưa có học liệu nào được đóng góp.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. TRANG QUẢN TRỊ ADMIN RIÊNG BIỆT -->
+        <div id="tab-admin" class="tab-content hidden space-y-6 text-left max-w-6xl mx-auto">
+            <div class="bg-gradient-to-r from-purple-800 via-purple-700 to-indigo-800 text-white rounded-2xl p-6 sm:p-8 shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-white/15 backdrop-blur-md text-amber-300 rounded-2xl flex items-center justify-center text-2xl border border-white/25 shadow-sm">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <span class="bg-amber-400 text-slate-900 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">Cổng Kiểm Duyệt Chuyên Môn</span>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Trang Quản Trị Hệ Thống Admin</h1>
+                        <p class="text-xs text-purple-100 mt-0.5">Kiểm duyệt nội dung, mục tiêu sư phạm và cách sử dụng học liệu trước khi công khai.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="isAdminLoggedIn=false; updateAuthHeader(); switchTab('trang-chu'); showToast('Đã đăng xuất khỏi Trang Quản Trị Admin.', 'info');" class="bg-white/20 hover:bg-white/30 text-white font-bold px-4 py-2.5 rounded-btn text-xs transition cursor-pointer flex items-center gap-1.5 border border-white/20">
+                        <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất Admin
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thống kê nhanh trạng thái kiểm duyệt -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-xs flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-amber-700 uppercase">Đang chờ duyệt</p>
+                        <p class="text-2xl font-extrabold text-slate-900 mt-1" id="statPendingCount">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-xs flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-emerald-700 uppercase">Đã phê duyệt</p>
+                        <p class="text-2xl font-extrabold text-slate-900 mt-1" id="statApprovedCount">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-rose-200 shadow-xs flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-rose-700 uppercase">Đã từ chối</p>
+                        <p class="text-2xl font-extrabold text-slate-900 mt-1" id="statRejectedCount">0</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bộ lọc tab trạng thái kiểm duyệt -->
+            <div class="bg-white rounded-2xl border border-brand-border p-6 shadow-xs space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-brand-border pb-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="setAdminFilter('pending')" id="adminTab-pending" class="admin-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-white shadow-xs transition cursor-pointer">
+                            <i class="fa-solid fa-clock mr-1"></i> Đang chờ duyệt (<span id="tabCountPending">0</span>)
+                        </button>
+                        <button onclick="setAdminFilter('approved')" id="adminTab-approved" class="admin-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer">
+                            <i class="fa-solid fa-check-double mr-1"></i> Đã phê duyệt (<span id="tabCountApproved">0</span>)
+                        </button>
+                        <button onclick="setAdminFilter('rejected')" id="adminTab-rejected" class="admin-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition cursor-pointer">
+                            <i class="fa-solid fa-ban mr-1"></i> Đã từ chối (<span id="tabCountRejected">0</span>)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Danh sách học liệu theo trạng thái kiểm duyệt -->
+                <div id="adminMaterialsListContainer" class="space-y-4">
+                    <!-- Danh sách sẽ được render tự động từ JS -->
                 </div>
             </div>
         </div>
@@ -841,7 +896,10 @@
             </div>
 
             <div class="bg-brand-bg p-4 rounded-xl text-xs text-brand-muted space-y-2 border border-brand-border">
-                <p><strong>Mục tiêu sư phạm:</strong> Giúp học sinh nắm vững các nguyên tắc giao tiếp lịch sự và xây dựng mối quan hệ bạn bè đoàn kết.</p>
+                <p id="modalDescText"><strong>Mô tả học liệu:</strong> Tài nguyên số trực quan sinh động hỗ trợ giờ học kỹ năng giao tiếp.</p>
+                <p id="modalGoalText"><strong>Mục tiêu sư phạm:</strong> Giúp học sinh nắm vững các nguyên tắc giao tiếp lịch sự và xây dựng mối quan hệ bạn bè đoàn kết.</p>
+                <p id="modalTargetText"><strong>Đối tượng áp dụng:</strong> Học sinh Tiểu học (Lớp 1 - Lớp 5)</p>
+                <p id="modalUsageText"><strong>Cách sử dụng:</strong> Giáo viên trình chiếu học liệu trong hoạt động khởi động hoặc luyện tập, tổ chức cho học sinh thảo luận nhóm và đóng vai xử lý tình huống.</p>
                 <div class="flex items-center gap-4 pt-1 font-semibold text-brand-text">
                     <span id="modalDownloadCount"><i class="fa-solid fa-download mr-1 text-brand-primary"></i> 420 lượt tải</span>
                     <span id="modalLikeCount" onclick="toggleLikeModal()" class="cursor-pointer text-rose-600 hover:underline"><i class="fa-solid fa-heart mr-1"></i> <span id="likeNum">89</span> Yêu thích</span>
@@ -905,10 +963,10 @@
                     <input type="text" id="upTitle" required placeholder="Ví dụ: Giáo án mẫu Chủ đề 1: Làm quen và kết bạn (Tiết 1)..." class="w-full px-3.5 py-2.5 rounded-btn border border-brand-border text-xs focus:outline-none focus:border-brand-primary bg-brand-bg">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-brand-text mb-1">Mạch chủ đề <span class="text-red-500">*</span></label>
-                        <select id="upTopic" class="w-full px-3.5 py-2.5 rounded-btn border border-brand-border text-xs focus:outline-none focus:border-brand-primary bg-brand-bg font-medium">
+                        <select id="upTopic" class="w-full px-3 py-2.5 rounded-btn border border-brand-border text-xs focus:outline-none focus:border-brand-primary bg-brand-bg font-medium">
                             <option value="1">1. Làm quen và kết bạn</option>
                             <option value="2">2. Xây dựng & duy trì tình bạn</option>
                             <option value="3">3. Cảm thông & giúp đỡ người khác</option>
@@ -921,7 +979,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-brand-text mb-1">Loại tài nguyên <span class="text-red-500">*</span></label>
-                        <select id="upType" class="w-full px-3.5 py-2.5 rounded-btn border border-brand-border text-xs focus:outline-none focus:border-brand-primary bg-brand-bg font-medium">
+                        <select id="upType" class="w-full px-3 py-2.5 rounded-btn border border-brand-border text-xs focus:outline-none focus:border-brand-primary bg-brand-bg font-medium">
                             <option value="video">Video bài giảng</option>
                             <option value="truyentranh">Truyện tranh / Sách đọc</option>
                             <option value="game">Trò chơi tương tác</option>
@@ -930,6 +988,30 @@
                             <option value="khac">Khác (Tài nguyên tự do)</option>
                         </select>
                     </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-brand-text mb-1">Đối tượng / Lớp áp dụng <span class="text-red-500">*</span></label>
+                        <select id="upTarget" class="w-full px-3 py-2.5 rounded-btn border border-brand-border text-xs focus:outline-none focus:border-brand-primary bg-brand-bg font-medium">
+                            <option value="Toàn cấp Tiểu học (Lớp 1 - 5)">Toàn cấp Tiểu học (Lớp 1 - 5)</option>
+                            <option value="Khối Lớp 1 - Lớp 2">Khối Lớp 1 - Lớp 2</option>
+                            <option value="Khối Lớp 3">Khối Lớp 3</option>
+                            <option value="Khối Lớp 4 - Lớp 5">Khối Lớp 4 - Lớp 5</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-brand-text mb-1">Mô tả tổng quan học liệu <span class="text-red-500">*</span></label>
+                    <textarea id="upDesc" rows="2" required placeholder="Ví dụ: Bộ video tình huống hoạt hình ngắn 3 phút mô phỏng cách chào hỏi thầy cô và bạn bè..." class="w-full px-3.5 py-2 rounded-btn border border-brand-border text-xs focus:outline-none focus:border-brand-primary bg-brand-bg"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-brand-text mb-1">Mục tiêu sư phạm cần đạt <span class="text-red-500">*</span></label>
+                    <textarea id="upGoal" rows="2" required placeholder="Ví dụ: Giúp học sinh biết cách giới thiệu bản thân tự tin, lễ phép khi làm quen bạn mới..." class="w-full px-3.5 py-2 rounded-btn border border-brand-border text-xs focus:outline-none focus:border-brand-primary bg-brand-bg"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-brand-text mb-1">Hướng dẫn cách sử dụng & tổ chức hoạt động <span class="text-red-500">*</span></label>
+                    <textarea id="upUsage" rows="3" required placeholder="Ví dụ: Bước 1: Chiếu video ở hoạt động Khởi động (5 phút). Bước 2: Dừng ở giây thứ 45 để học sinh thảo luận nhóm đôi và đóng vai xử lý tình huống..." class="w-full px-3.5 py-2 rounded-btn border border-brand-border text-xs focus:outline-none focus:border-brand-primary bg-brand-bg"></textarea>
                 </div>
 
                 <div>
@@ -1021,41 +1103,9 @@
                     <input type="password" id="adminPwdIn" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-btn border border-brand-border text-xs bg-brand-bg">
                 </div>
                 <button type="submit" class="w-full bg-purple-700 hover:bg-purple-800 text-white font-bold py-3 rounded-btn text-xs shadow-soft transition cursor-pointer">
-                    Truy cập Cổng Quản Trị
+                    Truy cập Trang Quản Trị Admin
                 </button>
             </form>
-        </div>
-    </div>
-
-    <!-- MODAL GIAO DIỆN QUẢN TRỊ ADMIN DUYỆT BÀI -->
-    <div id="adminModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 space-y-4 shadow-2xl relative text-left max-h-[90vh] overflow-y-auto">
-            <button onclick="closeModal('adminModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <div class="flex items-center gap-3 border-b border-brand-border pb-3">
-                <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
-                <div>
-                    <h3 class="font-bold text-base text-brand-text">Cổng Kiểm Duyệt Học Liệu (Quản trị viên Admin)</h3>
-                    <p class="text-xs text-brand-muted">Phê duyệt hoặc từ chối học liệu/giáo án do giáo viên đóng góp</p>
-                </div>
-            </div>
-
-            <div class="space-y-3" id="adminPendingListContainer">
-                <div class="p-4 bg-brand-bg rounded-xl border border-brand-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                    <div>
-                        <span class="bg-amber-100 text-amber-800 font-bold text-[10px] px-2 py-0.5 rounded">Chờ duyệt</span>
-                        <h4 class="font-bold text-slate-900 text-sm mt-1">Giáo án mẫu Chủ đề 3: Cảm thông và giúp đỡ người khác</h4>
-                        <p class="text-slate-500 text-[11px] mt-0.5">Tác giả: Giáo viên • Nộp lúc: Hôm nay</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="approveAdminItem(this)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Duyệt bài</button>
-                        <button onclick="rejectAdminItem(this)" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Từ chối</button>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -1171,7 +1221,25 @@
         let loggedInUser = null;
         let isAdminLoggedIn = false;
         let hasUploaded = true; 
+        let currentAdminFilter = 'pending';
         let myUploadedMaterials = [];
+        let confessionPosts = [
+            {
+                id: 'post-init-1',
+                author: 'Ban Quản Trị UEd',
+                time: 'Chia sẻ gần đây',
+                mood: '😊 Vui vẻ & Ấm áp',
+                title: 'Câu chuyện đầu tuần: Lời xin lỗi diệu kỳ',
+                content: 'Hôm nay trong giờ ra chơi, em bé Nam vô tình làm rơi sách của bạn An. Thay vì bỏ chạy, Nam đã dõng dạc nói lời xin lỗi và cùng bạn nhặt sách lên. Một hành động nhỏ nhưng kết nối tình bạn thật đẹp!',
+                fileName: '',
+                reactions: { heart: 15, warm: 8, clap: 12, hug: 5 },
+                userReacted: null,
+                comments: [
+                    { author: 'Cô Minh Anh (GV Tiểu học)', text: 'Câu chuyện thật ý nghĩa, mình sẽ kể lại cho học sinh lớp 2A nghe trong tiết sinh hoạt tuần này!', time: '1 giờ trước' },
+                    { author: 'Sinh viên Sư phạm UEd', text: 'Những hành động nhỏ nhặt nhưng giáo dục nhân cách cho các em rất tự nhiên ạ ❤️', time: '30 phút trước' }
+                ]
+            }
+        ];
         let currentTopicFilter = 'all';
         let deferredPrompt = null;
 
@@ -1240,12 +1308,16 @@
             if (m) m.classList.add('hidden');
         }
 
-        function openDetailModal(title, category, topic, author, rating, downloads, linkUrl = '') {
+        function openDetailModal(title, category, topic, author, rating, downloads, linkUrl = '', goal = '', usage = '', desc = '', target = '') {
             document.getElementById('modalTitle').innerText = title;
             document.getElementById('modalCategory').innerText = category;
             document.getElementById('modalAuthor').innerText = 'Tác giả: ' + author;
             document.getElementById('modalRating').innerText = rating;
             document.getElementById('modalDownloadCount').innerHTML = `<i class="fa-solid fa-download mr-1 text-brand-primary"></i> ${downloads} lượt tải`;
+            document.getElementById('modalDescText').innerHTML = `<strong>Mô tả tổng quan:</strong> ${desc || 'Tài nguyên học liệu số trực quan sinh động hỗ trợ giờ học kỹ năng giao tiếp tiểu học.'}`;
+            document.getElementById('modalGoalText').innerHTML = `<strong>Mục tiêu sư phạm:</strong> ${goal || 'Giúp học sinh nắm vững các nguyên tắc giao tiếp lịch sự và xây dựng mối quan hệ bạn bè đoàn kết.'}`;
+            document.getElementById('modalTargetText').innerHTML = `<strong>Đối tượng áp dụng:</strong> ${target || 'Toàn cấp Tiểu học (Lớp 1 - Lớp 5)'}`;
+            document.getElementById('modalUsageText').innerHTML = `<strong>Hướng dẫn cách sử dụng:</strong> ${usage || 'Giáo viên trình chiếu học liệu trong hoạt động khởi động hoặc luyện tập, tổ chức cho học sinh thảo luận nhóm và đóng vai xử lý tình huống.'}`;
             
             const previewBox = document.getElementById('modalPreviewBox');
             if (linkUrl && (linkUrl.includes('youtube.com') || linkUrl.includes('youtu.be') || linkUrl.includes('drive.google.com'))) {
@@ -1373,31 +1445,122 @@
             const hasFile = fileInput && fileInput.files && fileInput.files[0];
             const fileName = hasFile ? fileInput.files[0].name : '';
 
-            const container = document.getElementById('practiceQuestionsContainer');
-            const newCard = document.createElement('div');
-            newCard.className = "bg-white rounded-card p-6 sm:p-8 shadow-soft border border-brand-border space-y-4 relative";
-            newCard.innerHTML = `
-                <span class="absolute top-4 right-4 bg-emerald-100 text-emerald-800 font-bold text-[10px] px-3 py-1 rounded-full">
-                    ${mood}
-                </span>
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-primary to-blue-700 text-white flex items-center justify-center font-black text-xs shadow-sm">UEd</div>
-                    <div>
-                        <h4 class="font-bold text-brand-text text-sm">${loggedInUser ? loggedInUser.name : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Giáo viên')}</h4>
-                        <p class="text-[11px] text-brand-muted">Vừa xong</p>
-                    </div>
-                </div>
-                <h3 class="font-bold text-slate-900 text-base">${title}</h3>
-                <p class="text-slate-800 text-xs leading-relaxed">"${qText}"</p>
-                ${hasFile ? `<div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-700 flex items-center gap-2"><i class="fa-solid fa-paperclip text-brand-primary"></i> Tệp đính kèm: <strong>${fileName}</strong></div>` : ''}
-                <div class="flex items-center gap-4 text-xs text-brand-muted pt-2 border-t border-brand-border">
-                    <button onclick="showToast('Đã thả tim bài viết!', 'success')" class="hover:text-rose-600 flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-heart text-rose-500"></i> Thích (1)</button>
-                    <span><i class="fa-solid fa-comment mr-1 text-brand-primary"></i> 0 bình luận</span>
-                </div>
-            `;
-            container.prepend(newCard);
+            const newPost = {
+                id: 'post-' + Date.now(),
+                author: loggedInUser ? loggedInUser.name : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Giáo viên / Thành viên'),
+                time: 'Vừa xong',
+                mood: mood,
+                title: title,
+                content: qText,
+                fileName: fileName,
+                reactions: { heart: 1, warm: 0, clap: 0, hug: 0 },
+                userReacted: 'heart',
+                comments: []
+            };
+
+            confessionPosts.unshift(newPost);
+            renderConfessionPosts();
+            event.target.reset();
             closeModal('createQuestionModal');
             showToast('Đăng câu chuyện / tâm sự lên góc chia sẻ thành công!', 'success');
+        }
+
+        function reactToConfession(postId, reactionType) {
+            const post = confessionPosts.find(p => p.id === postId);
+            if (!post) return;
+            if (post.userReacted === reactionType) {
+                post.reactions[reactionType] = Math.max(0, post.reactions[reactionType] - 1);
+                post.userReacted = null;
+            } else {
+                if (post.userReacted) {
+                    post.reactions[post.userReacted] = Math.max(0, post.reactions[post.userReacted] - 1);
+                }
+                post.reactions[reactionType] += 1;
+                post.userReacted = reactionType;
+            }
+            renderConfessionPosts();
+        }
+
+        function addConfessionComment(event, postId) {
+            event.preventDefault();
+            const input = document.getElementById('comment-input-' + postId);
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) {
+                showToast('Vui lòng nhập nội dung bình luận chia sẻ!', 'warning');
+                return;
+            }
+            const post = confessionPosts.find(p => p.id === postId);
+            if (!post) return;
+            post.comments.push({
+                author: loggedInUser ? loggedInUser.name : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Đồng nghiệp UEd'),
+                text: text,
+                time: 'Vừa xong'
+            });
+            renderConfessionPosts();
+            showToast('Đã gửi bình luận chia sẻ!', 'success');
+        }
+
+        function renderConfessionPosts() {
+            const container = document.getElementById('practiceQuestionsContainer');
+            if (!container) return;
+            container.innerHTML = confessionPosts.map(post => `
+                <div class="bg-white rounded-card p-6 sm:p-8 shadow-soft border border-brand-border space-y-4 relative transition hover:border-brand-primary/40">
+                    <span class="sm:absolute sm:top-5 sm:right-5 inline-block bg-emerald-100 text-emerald-800 font-bold text-[10px] px-3 py-1 rounded-full">
+                        ${post.mood}
+                    </span>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-primary to-blue-700 text-white flex items-center justify-center font-black text-xs shadow-sm flex-shrink-0">UEd</div>
+                        <div>
+                            <h4 class="font-bold text-brand-text text-sm">${post.author}</h4>
+                            <p class="text-[11px] text-brand-muted">${post.time}</p>
+                        </div>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">${post.title}</h3>
+                    <p class="text-slate-800 text-xs leading-relaxed">"${post.content}"</p>
+                    ${post.fileName ? `<div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-700 flex items-center gap-2"><i class="fa-solid fa-paperclip text-brand-primary"></i> Tệp đính kèm: <strong>${post.fileName}</strong></div>` : ''}
+                    
+                    <!-- Thanh Bộc lộ cảm xúc đa dạng -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-brand-border">
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                            <button onclick="reactToConfession('${post.id}', 'heart')" class="px-2.5 py-1.5 rounded-full border transition cursor-pointer flex items-center gap-1 ${post.userReacted === 'heart' ? 'bg-rose-50 border-rose-300 text-rose-700 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-rose-50'}">
+                                ❤️ <span>Yêu thích</span> <span class="font-bold">(${post.reactions.heart})</span>
+                            </button>
+                            <button onclick="reactToConfession('${post.id}', 'warm')" class="px-2.5 py-1.5 rounded-full border transition cursor-pointer flex items-center gap-1 ${post.userReacted === 'warm' ? 'bg-amber-50 border-amber-300 text-amber-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-amber-50'}">
+                                🥰 <span>Ấm áp</span> <span class="font-bold">(${post.reactions.warm})</span>
+                            </button>
+                            <button onclick="reactToConfession('${post.id}', 'clap')" class="px-2.5 py-1.5 rounded-full border transition cursor-pointer flex items-center gap-1 ${post.userReacted === 'clap' ? 'bg-sky-50 border-sky-300 text-sky-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-sky-50'}">
+                                👏 <span>Tuyệt vời</span> <span class="font-bold">(${post.reactions.clap})</span>
+                            </button>
+                            <button onclick="reactToConfession('${post.id}', 'hug')" class="px-2.5 py-1.5 rounded-full border transition cursor-pointer flex items-center gap-1 ${post.userReacted === 'hug' ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-emerald-50'}">
+                                🤗 <span>Đồng cảm</span> <span class="font-bold">(${post.reactions.hug})</span>
+                            </button>
+                        </div>
+                        <span class="text-xs text-brand-muted font-medium"><i class="fa-solid fa-comments mr-1 text-brand-primary"></i> ${post.comments.length} bình luận</span>
+                    </div>
+
+                    <!-- Khu vực Bình luận chia sẻ dưới bài đăng -->
+                    <div class="bg-brand-bg/70 rounded-xl p-3.5 space-y-3 border border-brand-border/80">
+                        <div class="space-y-2 max-h-48 overflow-y-auto">
+                            ${post.comments.length === 0 ? `<p class="text-[11px] text-slate-400 italic">Chưa có bình luận nào. Hãy là người đầu tiên chia sẻ cảm nghĩ của bạn!</p>` : post.comments.map(c => `
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-200/80 text-xs space-y-0.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-brand-deep text-[11px]">${c.author}</span>
+                                        <span class="text-[10px] text-slate-400">${c.time}</span>
+                                    </div>
+                                    <p class="text-slate-700 text-xs">${c.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <form onsubmit="addConfessionComment(event, '${post.id}')" class="flex items-center gap-2">
+                            <input type="text" id="comment-input-${post.id}" placeholder="Viết bình luận chia sẻ, động viên..." class="flex-1 px-3 py-2 rounded-btn border border-brand-border text-xs bg-white focus:outline-none focus:border-brand-primary">
+                            <button type="submit" class="bg-brand-primary hover:bg-brand-deep text-white px-3.5 py-2 rounded-btn text-xs font-bold transition cursor-pointer flex-shrink-0">
+                                <i class="fa-solid fa-paper-plane mr-1"></i> Gửi
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `).join('');
         }
 
         function handleTeacherLogin(event) {
@@ -1436,10 +1599,11 @@
                 isAdminLoggedIn = true;
                 
                 closeModal('adminLoginModal');
-                openModal('adminModal');
                 document.getElementById('navAdminBtn').classList.remove('hidden');
                 updateAuthHeader();
-                showToast('Đăng nhập Quản trị viên thành công!', 'success');
+                renderAdminDashboard();
+                switchTab('admin');
+                showToast('Đăng nhập Quản trị viên thành công! Đã mở Trang Quản Trị.', 'success');
             } else {
                 showToast('Sai tài khoản hoặc mật khẩu Admin! (admin / admin123)', 'error');
             }
@@ -1447,42 +1611,209 @@
 
         function checkAdminAccess() {
             if (isAdminLoggedIn) {
-                openModal('adminModal');
+                renderAdminDashboard();
+                switchTab('admin');
             } else {
                 openModal('adminLoginModal');
             }
         }
 
-        function approveAdminItem(btn) {
-            const row = btn.closest('.flex');
-            if (row) {
-                showToast('Đã phê duyệt học liệu thành công! Học liệu đã được công khai trên thư viện.', 'success');
-                row.innerHTML = `<span class="text-emerald-600 font-bold text-xs"><i class="fa-solid fa-circle-check mr-1"></i> Đã duyệt thành công</span>`;
-            }
+        function setAdminFilter(status) {
+            currentAdminFilter = status;
+            ['pending', 'approved', 'rejected'].forEach(st => {
+                const btn = document.getElementById('adminTab-' + st);
+                if (!btn) return;
+                if (st === status) {
+                    const activeColors = {
+                        pending: 'bg-amber-500 text-white font-bold shadow-xs',
+                        approved: 'bg-emerald-600 text-white font-bold shadow-xs',
+                        rejected: 'bg-rose-600 text-white font-bold shadow-xs'
+                    };
+                    btn.className = `admin-filter-btn px-4 py-2 rounded-xl text-xs transition cursor-pointer ${activeColors[st]}`;
+                } else {
+                    btn.className = 'admin-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+                }
+            });
+            renderAdminDashboard();
         }
 
-        function rejectAdminItem(btn) {
-            const row = btn.closest('.flex');
-            if (row) {
-                showToast('Đã từ chối học liệu.', 'warning');
-                row.innerHTML = `<span class="text-red-600 font-bold text-xs"><i class="fa-solid fa-circle-xmark mr-1"></i> Đã từ chối</span>`;
+        function renderAdminDashboard() {
+            const pendingItems = myUploadedMaterials.filter(m => m.approvalStatus === 'pending');
+            const approvedItems = myUploadedMaterials.filter(m => m.approvalStatus === 'approved');
+            const rejectedItems = myUploadedMaterials.filter(m => m.approvalStatus === 'rejected');
+
+            document.getElementById('statPendingCount').innerText = pendingItems.length;
+            document.getElementById('statApprovedCount').innerText = approvedItems.length;
+            document.getElementById('statRejectedCount').innerText = rejectedItems.length;
+
+            document.getElementById('tabCountPending').innerText = pendingItems.length;
+            document.getElementById('tabCountApproved').innerText = approvedItems.length;
+            document.getElementById('tabCountRejected').innerText = rejectedItems.length;
+
+            document.getElementById('adminBadgeCount').innerText = pendingItems.length;
+            document.getElementById('adminHeaderBadge').innerText = pendingItems.length;
+
+            const container = document.getElementById('adminMaterialsListContainer');
+            if (!container) return;
+
+            const filteredList = myUploadedMaterials.filter(m => m.approvalStatus === currentAdminFilter);
+            if (filteredList.length === 0) {
+                const emptyText = {
+                    pending: 'Hiện không có học liệu nào đang chờ kiểm duyệt.',
+                    approved: 'Chưa có học liệu nào trong danh sách đã phê duyệt.',
+                    rejected: 'Chưa có học liệu nào bị từ chối.'
+                };
+                container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500 bg-brand-bg rounded-xl border border-brand-border">${emptyText[currentAdminFilter]}</div>`;
+                return;
+            }
+
+            container.innerHTML = filteredList.map(m => {
+                const badgeMap = {
+                    pending: '<span class="bg-amber-100 text-amber-800 font-bold text-[10px] px-2.5 py-0.5 rounded-full">Đang chờ duyệt</span>',
+                    approved: '<span class="bg-emerald-100 text-emerald-800 font-bold text-[10px] px-2.5 py-0.5 rounded-full">Đã phê duyệt & Công khai</span>',
+                    rejected: '<span class="bg-rose-100 text-rose-800 font-bold text-[10px] px-2.5 py-0.5 rounded-full">Đã từ chối</span>'
+                };
+                return `
+                    <div class="p-5 bg-brand-bg rounded-2xl border border-brand-border flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs">
+                        <div class="space-y-1.5 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${badgeMap[m.approvalStatus]}
+                                <span class="text-[11px] font-semibold text-brand-primary bg-brand-light px-2.5 py-0.5 rounded-full">Chủ đề ${m.topic} • ${m.type}</span>
+                                <span class="text-[11px] text-slate-500">Tác giả: <strong>${m.author}</strong></span>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-sm">${m.title}</h4>
+                            <p class="text-slate-700 text-[11px]"><strong>Mô tả:</strong> ${m.desc || 'Không có mô tả'}</p>
+                            <p class="text-slate-700 text-[11px]"><strong>Mục tiêu sư phạm:</strong> ${m.goal || 'Chưa cập nhật'}</p>
+                            <p class="text-slate-700 text-[11px]"><strong>Cách sử dụng:</strong> ${m.usage || 'Chưa cập nhật'}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                            <button onclick="openDetailModal('${m.title.replace(/'/g, "\\'")}', '${m.type}', '${m.topic}', '${m.author.replace(/'/g, "\\'")}', '5.0', ${m.downloads}, '${m.link}', '${(m.goal || '').replace(/'/g, "\\'")}', '${(m.usage || '').replace(/'/g, "\\'")}', '${(m.desc || '').replace(/'/g, "\\'")}', '${(m.target || '').replace(/'/g, "\\'")}')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">
+                                <i class="fa-solid fa-eye mr-1 text-brand-primary"></i> Xem chi tiết
+                            </button>
+                            ${m.approvalStatus !== 'approved' ? `
+                                <button onclick="updateMaterialStatus('${m.id}', 'approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer shadow-xs">
+                                    <i class="fa-solid fa-check mr-1"></i> Duyệt bài
+                                </button>
+                            ` : ''}
+                            ${m.approvalStatus !== 'rejected' ? `
+                                <button onclick="updateMaterialStatus('${m.id}', 'rejected')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer shadow-xs">
+                                    <i class="fa-solid fa-xmark mr-1"></i> Từ chối
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateMaterialStatus(id, newStatus) {
+            const item = myUploadedMaterials.find(m => m.id === id);
+            if (!item) return;
+            item.approvalStatus = newStatus;
+            item.status = newStatus === 'approved' ? 'Đã phê duyệt & Công khai' : 'Bị từ chối bởi Admin';
+            renderAdminDashboard();
+            renderMyUploadedList();
+            renderPublicMaterials();
+            if (newStatus === 'approved') {
+                showToast('Đã phê duyệt học liệu! Học liệu đã hiển thị công khai trong Kho học liệu.', 'success');
+            } else {
+                showToast('Đã chuyển học liệu sang danh sách Từ chối.', 'warning');
             }
         }
 
         function handleUpload(event) {
             event.preventDefault();
-            const title = document.getElementById('upTitle').value;
+            const title = document.getElementById('upTitle').value.trim();
+            const desc = document.getElementById('upDesc').value.trim();
+            const goal = document.getElementById('upGoal').value.trim();
+            const target = document.getElementById('upTarget').value;
+            const usage = document.getElementById('upUsage').value.trim();
+            const topic = document.getElementById('upTopic').value;
+            const type = document.getElementById('upType').value;
+            const link = document.getElementById('upLink').value.trim();
             hasUploaded = true;
             
+            const initialApproval = isAdminLoggedIn ? 'approved' : 'pending';
+
             myUploadedMaterials.unshift({
+                id: 'mat-' + Date.now(),
                 title: title,
-                status: 'Đã kiểm duyệt & Công khai',
+                desc: desc,
+                goal: goal,
+                target: target,
+                usage: usage,
+                topic: topic,
+                type: type,
+                link: link,
+                author: loggedInUser ? loggedInUser.name : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Giáo viên đóng góp'),
+                approvalStatus: initialApproval,
+                status: isAdminLoggedIn ? 'Đã phê duyệt & Công khai' : 'Đang chờ Admin kiểm duyệt',
                 downloads: 0
             });
 
             renderMyUploadedList();
+            renderAdminDashboard();
+            renderPublicMaterials();
+            event.target.reset();
             closeModal('uploadModal');
-            showToast('🎉 Đóng góp học liệu thành công! Học liệu đã được lưu vào Tủ học liệu của bạn.', 'success');
+            if (isAdminLoggedIn) {
+                showToast('🎉 Đã đăng tải và công khai học liệu lên hệ thống!', 'success');
+            } else {
+                showToast('🎉 Đóng góp học liệu thành công! Học liệu đã được gửi tới Trang Quản Trị Admin để kiểm duyệt.', 'success');
+            }
+        }
+
+        function renderPublicMaterials() {
+            const approved = myUploadedMaterials.filter(m => m.approvalStatus === 'approved');
+            const grid = document.getElementById('materialsGrid');
+            const homeGrid = document.getElementById('homeFeaturedGrid');
+
+            if (grid) {
+                if (approved.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-brand-border text-center text-xs text-brand-muted">Chưa có học liệu nào được xuất bản trong thư viện. Thầy/cô hãy bấm "Đóng góp học liệu" để chia sẻ tài nguyên.</div>`;
+                } else {
+                    grid.innerHTML = approved.map(m => `
+                        <div class="material-card bg-white rounded-card border border-brand-border p-5 shadow-xs hover:shadow-card-hover transition flex flex-col justify-between space-y-3" data-title="${m.title.toLowerCase()}" data-topic="${m.topic}" data-type="${m.type}">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="bg-brand-light text-brand-primary text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">${m.type}</span>
+                                    <span class="text-[11px] font-bold text-amber-500"><i class="fa-solid fa-star"></i> 5.0</span>
+                                </div>
+                                <h3 class="font-bold text-brand-text text-sm line-clamp-2">${m.title}</h3>
+                                <p class="text-[11px] text-slate-600 line-clamp-2">${m.desc}</p>
+                                <div class="p-2.5 bg-brand-bg rounded-xl border border-brand-border/60 text-[11px] text-slate-700 space-y-1">
+                                    <p class="line-clamp-2"><strong>🎯 Mục tiêu:</strong> ${m.goal}</p>
+                                    <p class="line-clamp-2"><strong>💡 Cách dùng:</strong> ${m.usage}</p>
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                                <span class="text-slate-500"><i class="fa-solid fa-user-tie mr-1"></i> ${m.author}</span>
+                                <button onclick="openDetailModal('${m.title.replace(/'/g, "\\'")}', '${m.type}', '${m.topic}', '${m.author.replace(/'/g, "\\'")}', '5.0', ${m.downloads}, '${m.link}', '${(m.goal || '').replace(/'/g, "\\'")}', '${(m.usage || '').replace(/'/g, "\\'")}', '${(m.desc || '').replace(/'/g, "\\'")}', '${(m.target || '').replace(/'/g, "\\'")}')" class="bg-brand-primary hover:bg-brand-deep text-white font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">Xem & Tải</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            if (homeGrid) {
+                if (approved.length === 0) {
+                    homeGrid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-brand-border text-center text-xs text-brand-muted">Hiện chưa có học liệu mẫu nào trong hệ thống. Thầy/cô hãy đóng góp học liệu đầu tiên nhé!</div>`;
+                } else {
+                    homeGrid.innerHTML = approved.slice(0, 3).map(m => `
+                        <div class="bg-white rounded-card border border-brand-border p-5 shadow-xs hover:shadow-card-hover transition flex flex-col justify-between space-y-3">
+                            <div class="space-y-2">
+                                <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Chủ đề ${m.topic} • ${m.type}</span>
+                                <h3 class="font-bold text-brand-text text-sm line-clamp-2">${m.title}</h3>
+                                <p class="text-xs text-brand-muted line-clamp-2">${m.desc}</p>
+                            </div>
+                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                                <span class="text-[11px] text-slate-500">${m.target}</span>
+                                <button onclick="openDetailModal('${m.title.replace(/'/g, "\\'")}', '${m.type}', '${m.topic}', '${m.author.replace(/'/g, "\\'")}', '5.0', ${m.downloads}, '${m.link}', '${(m.goal || '').replace(/'/g, "\\'")}', '${(m.usage || '').replace(/'/g, "\\'")}', '${(m.desc || '').replace(/'/g, "\\'")}', '${(m.target || '').replace(/'/g, "\\'")}')" class="text-brand-primary font-bold hover:underline cursor-pointer">Chi tiết →</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
         }
 
         function renderMyUploadedList() {
@@ -1492,17 +1823,27 @@
                 container.innerHTML = `<p class="text-xs text-slate-500">Chưa có học liệu nào được đóng góp.</p>`;
                 return;
             }
-            container.innerHTML = myUploadedMaterials.map(m => `
-                <div class="p-4 rounded-xl border border-slate-200 bg-brand-bg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                    <div>
-                        <span class="bg-amber-100 text-amber-800 font-bold text-[10px] px-2 py-0.5 rounded">Học liệu</span>
-                        <h4 class="font-bold text-slate-900 text-sm mt-1">${m.title}</h4>
-                        <p class="text-slate-500 text-[11px] mt-0.5">Trạng thái: <strong class="text-emerald-600">${m.status}</strong> • Lượt tải: ${m.downloads}</p>
+            container.innerHTML = myUploadedMaterials.map((m) => {
+                const statusColor = m.approvalStatus === 'approved' ? 'text-emerald-600' : (m.approvalStatus === 'rejected' ? 'text-rose-600' : 'text-amber-600');
+                return `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-brand-bg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div class="space-y-1">
+                            <span class="bg-amber-100 text-amber-800 font-bold text-[10px] px-2 py-0.5 rounded">Học liệu • ${m.target || 'Tiểu học'}</span>
+                            <h4 class="font-bold text-slate-900 text-sm mt-1">${m.title}</h4>
+                            ${m.desc ? `<p class="text-slate-600 text-[11px]"><strong>Mô tả:</strong> ${m.desc}</p>` : ''}
+                            ${m.goal ? `<p class="text-slate-600 text-[11px]"><strong>Mục tiêu:</strong> ${m.goal}</p>` : ''}
+                            ${m.usage ? `<p class="text-slate-600 text-[11px]"><strong>Cách sử dụng:</strong> ${m.usage}</p>` : ''}
+                            <p class="text-slate-500 text-[11px] pt-0.5">Trạng thái: <strong class="${statusColor}">${m.status}</strong> • Lượt tải: ${m.downloads}</p>
+                        </div>
+                        <button onclick="openDetailModal('${m.title.replace(/'/g, "\\'")}', '${m.type}', '${m.topic}', '${m.author.replace(/'/g, "\\'")}', '5.0', ${m.downloads}, '${m.link}', '${(m.goal || '').replace(/'/g, "\\'")}', '${(m.usage || '').replace(/'/g, "\\'")}', '${(m.desc || '').replace(/'/g, "\\'")}', '${(m.target || '').replace(/'/g, "\\'")}')" class="text-brand-primary hover:underline font-semibold whitespace-nowrap cursor-pointer">Xem chi tiết</button>
                     </div>
-                    <span class="text-brand-primary font-semibold">Xem chi tiết</span>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
+
+        // Khởi tạo giao diện ban đầu
+        renderConfessionPosts();
+        renderAdminDashboard();
 
         function openDashboardTab() {
             if (!loggedInUser && !isAdminLoggedIn) {
