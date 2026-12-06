@@ -1642,8 +1642,20 @@ function openEditMaterialModal(materialId) {
     document.getElementById('editGoal').value = material.goal || '';
     document.getElementById('editUsage').value = material.usage || '';
     document.getElementById('editLink').value = material.link || '';
-    document.getElementById('editCover').value = material.coverImage || '';
+  
+// Không gán URL vào input type="file"
+const editCoverInput = document.getElementById('editCover');
+editCoverInput.value = '';
 
+const editCoverPreview = document.getElementById('editCoverPreview');
+
+if (material.coverImage) {
+    editCoverPreview.src = material.coverImage;
+    editCoverPreview.classList.remove('hidden');
+} else {
+    editCoverPreview.src = '';
+    editCoverPreview.classList.add('hidden');
+}
     openModal('editMaterialModal');
 }
 
@@ -1681,7 +1693,12 @@ async function saveMaterialEdit(event) {
     material.goal = document.getElementById('editGoal').value.trim();
     material.usage = document.getElementById('editUsage').value.trim();
     material.link = document.getElementById('editLink').value.trim();
-    material.coverImage = document.getElementById('editCover').value.trim();
+   // Nếu chưa chọn ảnh mới thì giữ nguyên ảnh bìa cũ
+const editCoverFile = document.getElementById('editCover').files[0];
+
+if (!editCoverFile) {
+    material.coverImage = oldMaterial.coverImage || '';
+}
 
     material.updatedAt = new Date().toISOString();
     material.updatedBy = 'Admin';
@@ -2736,6 +2753,49 @@ function getMaterialCoverHTML(material) {
                 }
             }
         }
+        // XEM TRƯỚC ẢNH BÌA KHI CHỌN TỆP
+function setupCoverPreview(inputId, imageId, wrapperId = null) {
+    const input = document.getElementById(inputId);
+    const preview = document.getElementById(imageId);
+    const wrapper = wrapperId
+        ? document.getElementById(wrapperId)
+        : preview;
+
+    if (!input || !preview) return;
+
+    input.addEventListener('change', function () {
+        const file = this.files[0];
+
+        if (!file) return;
+
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            showToast('Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP!', 'warning');
+            this.value = '';
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            showToast('Ảnh bìa không được vượt quá 5MB!', 'warning');
+            this.value = '';
+            return;
+        }
+
+        const imageURL = URL.createObjectURL(file);
+        preview.src = imageURL;
+        wrapper.classList.remove('hidden');
+    });
+}
+
+setupCoverPreview(
+    'upCover',
+    'upCoverPreviewImage',
+    'upCoverPreview'
+);
+
+setupCoverPreview(
+    'editCover',
+    'editCoverPreview'
+);
     </script>
 </body>
 </html>
