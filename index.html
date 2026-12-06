@@ -1163,7 +1163,15 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-brand-text mb-1">Mật khẩu</label>
-                    <input type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-btn border border-brand-border text-xs bg-brand-bg">
+                    <input
+    type="password"
+    id="regPasswordInput"
+    required
+    minlength="6"
+    autocomplete="new-password"
+    placeholder="Tối thiểu 6 ký tự"
+    class="w-full px-3.5 py-2.5 rounded-btn border border-brand-border text-xs bg-brand-bg"
+>
                 </div>
                 <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3 rounded-btn text-xs shadow-soft transition cursor-pointer">
                     Đăng Ký Ngay
@@ -1196,17 +1204,26 @@ window.firebaseSaveConfessions = (data) =>
 
 // ĐỌC DỮ LIỆU HỌC LIỆU TỪ FIREBASE
 window.firebaseLoadMaterials = (callback) => {
-    onValue(ref(db, "materials"), (snapshot) => {
-        callback(snapshot.val());
-    });
+    onValue(
+        ref(db, "materials"),
+        (snapshot) => {
+            callback(snapshot.val());
+        },
+        (error) => {
+            console.error(
+                "Không thể đọc danh sách học liệu từ Firebase:",
+                error
+            );
+
+            window.dispatchEvent(
+                new CustomEvent("firebase-data-error", {
+                    detail: error
+                })
+            );
+        }
+    );
 };
 
-// ĐỌC DỮ LIỆU GÓC TÂM SỰ TỪ FIREBASE
-window.firebaseLoadConfessions = (callback) => {
-    onValue(ref(db, "confessionPosts"), (snapshot) => {
-        callback(snapshot.val());
-    });
-};
 
 window.dispatchEvent(new Event("firebase-ready"));
 
@@ -1265,9 +1282,16 @@ window.dispatchEvent(new Event("firebase-ready"));
             }
         ];
         let currentTopicFilter = 'all';
+        let currentDetailLink = '';
         let deferredPrompt = null;
         
 // KẾT NỐI VÀ ĐỒNG BỘ DỮ LIỆU TỪ FIREBASE
+        window.addEventListener("firebase-data-error", () => {
+    showToast(
+        "Firebase đang từ chối truy cập hoặc chưa được cấu hình đúng. Một số chức năng lưu/đọc dữ liệu sẽ không hoạt động.",
+        "error"
+    );
+});
 window.addEventListener("firebase-ready", () => {
 
     // Đọc và đồng bộ danh sách học liệu
@@ -1284,25 +1308,121 @@ window.addEventListener("firebase-ready", () => {
     });
 
     // Đọc và đồng bộ bài viết trong Góc tâm sự
-    window.firebaseLoadConfessions((data) => {
-        if (data !== null) {
-            confessionPosts = Array.isArray(data)
-                ? data
-                : Object.values(data);
-        }
+   window.firebaseLoadConfessions((data) => {
 
-        renderConfessionPosts();
-    });
+    if (data !== null) {
+
+        confessionPosts = (
+            Array.isArray(data)
+                ? data
+                : Object.values(data)
+        )
+        .filter(Boolean)
+        .map(post => ({
+
+            ...post,
+
+            reactions: {
+                heart: 0,
+                warm: 0,
+                clap: 0,
+                hug: 0,
+                ...(post.reactions || {})
+            },
+
+            comments: Array.isArray(post.comments)
+                ? post.comments
+                : []
+
+        }));
+
+    }
+
+      renderConfessionPosts();
 
 });
 
+// Đóng sự kiện firebase-ready
+});
 
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            showToast('Ứng dụng đã sẵn sàng cài đặt về điện thoại!', 'info');
-        });
+// Các chức năng bên dưới nằm ngoài sự kiện firebase-ready
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    showToast(
+        'Ứng dụng đã sẵn sàng cài đặt về điện thoại!',
+        'info'
+    );
+});
+// MỞ / ĐÓNG MENU ĐIỆN THOẠI
+function toggleMobileMenu() {
+    const menu = document.getElementById('mobileMenu');
 
+    if (menu) {
+        menu.classList.toggle('hidden');
+    }
+}
+
+async function updateMaterialStatus(materialId, nextStatus) {
+    // Giữ nguyên toàn bộ phần xử lý bên dưới
+}
+    if (!isAdminLoggedIn) {
+        showToast('Bạn cần đăng nhập Admin!', 'warning');
+        return;
+    }
+
+    if (!['approved', 'rejected'].includes(nextStatus)) {
+        return;
+    }
+
+    const material = myUploadedMaterials.find(
+        item => item.id === materialId
+    );
+
+    if (!material) {
+        showToast('Không tìm thấy học liệu!', 'error');
+        return;
+    }
+
+    const oldStatus = material.approvalStatus;
+    const oldLabel = material.status;
+
+    material.approvalStatus = nextStatus;
+
+    material.status = nextStatus === 'approved'
+        ? 'Đã phê duyệt & Công khai'
+        : 'Đã từ chối';
+
+    try {
+
+        await window.firebaseSaveMaterials(
+            myUploadedMaterials
+        );
+
+        renderAdminDashboard();
+        renderPublicMaterials();
+        renderMyUploadedList();
+
+        showToast(
+            nextStatus === 'approved'
+                ? 'Đã duyệt học liệu thành công!'
+                : 'Đã từ chối học liệu!',
+            'success'
+        );
+
+    } catch (error) {
+
+        material.approvalStatus = oldStatus;
+        material.status = oldLabel;
+
+        console.error(error);
+
+        showToast(
+            'Không thể cập nhật dữ liệu Firebase!',
+            'error'
+        );
+    }
+}
         function installPWAApp() {
             if (deferredPrompt) {
                 deferredPrompt.prompt();
@@ -1363,6 +1483,9 @@ window.addEventListener("firebase-ready", () => {
         }
 
         function openDetailModal(title, category, topic, author, rating, downloads, linkUrl = '', goal = '', usage = '', desc = '', target = '') {
+            currentDetailLink = typeof linkUrl === 'string'
+    ? linkUrl.trim()
+    : '';
             document.getElementById('modalTitle').innerText = title;
             document.getElementById('modalCategory').innerText = category;
             document.getElementById('modalAuthor').innerText = 'Tác giả: ' + author;
@@ -1426,16 +1549,41 @@ window.addEventListener("firebase-ready", () => {
             }
         }
 
-        function requestDownload() {
-            if (!hasUploaded && !loggedInUser && !isAdminLoggedIn) {
-                closeModal('detailModal');
-                openModal('loginModal');
-                showToast('Vui lòng đăng nhập để tải học liệu!', 'warning');
-            } else {
-                showToast('Bắt đầu tải xuống học liệu thành công!', 'success');
-                closeModal('detailModal');
-            }
-        }
+       function requestDownload() {
+
+    if (!currentDetailLink) {
+        showToast(
+            'Học liệu chưa có đường dẫn tải!',
+            'warning'
+        );
+        return;
+    }
+
+    let url;
+
+    try {
+        url = new URL(
+            currentDetailLink,
+            window.location.href
+        );
+    } catch (error) {
+        showToast('Đường dẫn không hợp lệ!', 'error');
+        return;
+    }
+
+    if (!['http:', 'https:'].includes(url.protocol)) {
+        showToast('Đường dẫn không an toàn!', 'error');
+        return;
+    }
+
+    window.open(
+        url.href,
+        '_blank',
+        'noopener,noreferrer'
+    );
+
+    closeModal('detailModal');
+}
 
         function selectTopicFilter(topicKey) {
             currentTopicFilter = topicKey;
