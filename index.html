@@ -1018,7 +1018,25 @@
                     <label class="block text-xs font-semibold text-brand-text mb-1">Liên kết học liệu trực tuyến hoặc video (YouTube / Google Drive)</label>
                     <input type="url" id="upLink" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-btn border border-brand-border text-xs focus:outline-none focus:border-brand-primary bg-brand-bg">
                 </div>
+                <!-- ẢNH BÌA HỌC LIỆU -->
+<div class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-2">
+    <label class="block text-xs font-bold text-brand-deep">
+        <i class="fa-solid fa-image mr-1"></i>
+        Ảnh bìa học liệu
+    </label>
 
+    <input
+        type="url"
+        id="upCover"
+        placeholder="Dán đường dẫn ảnh bìa tại đây..."
+        class="w-full px-3.5 py-2.5 rounded-btn border border-brand-border text-xs bg-white"
+    >
+
+    <p class="text-[10px] text-slate-500">
+        Thêm ảnh minh họa, ảnh bìa truyện, ảnh nền trò chơi
+        hoặc ảnh đại diện video.
+    </p>
+</div>
                 <div>
                     <label class="block text-xs font-semibold text-brand-text mb-1">Tải tệp học liệu lên (PDF, DOCX, MP4 - tối đa 50MB)</label>
                     <input type="file" id="upFile" class="w-full text-xs text-brand-muted file:mr-4 file:py-2 file:px-4 file:rounded-btn file:border-0 file:text-xs file:font-semibold file:bg-brand-light file:text-brand-primary hover:file:bg-brand-border">
@@ -2134,6 +2152,7 @@ async function handleUpload(event) {
     const topic = document.getElementById('upTopic').value;
     const type = document.getElementById('upType').value;
     const link = document.getElementById('upLink').value.trim();
+    const coverImage = document.getElementById('upCover').value.trim();
 
     const initialApproval = isAdminLoggedIn ? 'approved' : 'pending';
 
@@ -2147,8 +2166,9 @@ async function handleUpload(event) {
         usage: usage,
         topic: topic,
         type: type,
-        link: link,
-        author: loggedInUser
+link: link,
+coverImage: coverImage,
+author: loggedInUser
             ? loggedInUser.name
             : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Giáo viên đóng góp'),
         approvalStatus: initialApproval,
@@ -2204,7 +2224,100 @@ async function handleUpload(event) {
     }
 }
 
+// TẠO ẢNH BÌA CHO TỪNG LOẠI HỌC LIỆU
+function getMaterialCoverHTML(material) {
 
+    const styles = {
+        video: {
+            label: 'VIDEO BÀI GIẢNG',
+            icon: 'fa-circle-play',
+            color: 'from-blue-400 to-indigo-600'
+        },
+
+        truyentranh: {
+            label: 'TRUYỆN TRANH',
+            icon: 'fa-book-open',
+            color: 'from-pink-400 to-rose-500'
+        },
+
+        game: {
+            label: 'TRÒ CHƠI TƯƠNG TÁC',
+            icon: 'fa-gamepad',
+            color: 'from-purple-400 to-fuchsia-600'
+        },
+
+        sheet: {
+            label: 'PHIẾU BÀI TẬP',
+            icon: 'fa-file-lines',
+            color: 'from-emerald-400 to-teal-600'
+        },
+
+        giaovien: {
+            label: 'GIÁO ÁN',
+            icon: 'fa-chalkboard-user',
+            color: 'from-amber-400 to-orange-500'
+        }
+    };
+
+    const style = styles[material.type] || {
+        label: 'HỌC LIỆU SỐ',
+        icon: 'fa-book',
+        color: 'from-sky-400 to-blue-600'
+    };
+
+    // Kiểm tra đường dẫn ảnh
+    let cover = '';
+
+    try {
+        const url = new URL(material.coverImage || '');
+
+        if (url.protocol === 'https:' || url.protocol === 'http:') {
+            cover = url.href;
+        }
+    } catch (error) {
+        cover = '';
+    }
+
+    // Nếu có ảnh bìa
+    if (cover) {
+        return `
+            <div class="relative h-44 rounded-xl overflow-hidden">
+                <img
+                    src="${cover}"
+                    alt="${style.label}"
+                    class="w-full h-full object-cover"
+                >
+
+                <span class="absolute top-3 left-3 bg-white/90 text-slate-800 text-[10px] font-bold px-3 py-1.5 rounded-full">
+                    ${style.label}
+                </span>
+
+                ${material.type === 'video' ? `
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <i class="fa-solid fa-circle-play text-white text-5xl drop-shadow-lg"></i>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }
+
+    // Nếu chưa có ảnh bìa thì sử dụng nền mặc định
+    return `
+        <div class="relative h-44 rounded-xl overflow-hidden bg-gradient-to-br ${style.color} flex flex-col items-center justify-center text-white">
+
+            <i class="fa-solid ${style.icon} text-5xl mb-3"></i>
+
+            <span class="text-xs font-extrabold tracking-wider">
+                ${style.label}
+            </span>
+
+            <span class="absolute bottom-3 right-3 text-white/30 text-3xl">
+                <i class="fa-solid fa-star"></i>
+            </span>
+
+        </div>
+    `;
+}
         function renderPublicMaterials() {
             const approved = myUploadedMaterials.filter(m => m.approvalStatus === 'approved');
             const grid = document.getElementById('materialsGrid');
@@ -2214,9 +2327,10 @@ async function handleUpload(event) {
                 if (approved.length === 0) {
                     grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-brand-border text-center text-xs text-brand-muted">Chưa có học liệu nào được xuất bản trong thư viện. Thầy/cô hãy bấm "Đóng góp học liệu" để chia sẻ tài nguyên.</div>`;
                 } else {
-                    grid.innerHTML = approved.map(m => `
-                        <div class="material-card bg-white rounded-card border border-brand-border p-5 shadow-xs hover:shadow-card-hover transition flex flex-col justify-between space-y-3" data-title="${m.title.toLowerCase()}" data-topic="${m.topic}" data-type="${m.type}">
-                            <div class="space-y-2">
+                  grid.innerHTML = approved.map(m => `
+    <div class="material-card bg-white rounded-card border border-brand-border p-5 shadow-xs hover:shadow-card-hover transition flex flex-col justify-between space-y-3" data-title="${m.title.toLowerCase()}" data-topic="${m.topic}" data-type="${m.type}">
+        ${getMaterialCoverHTML(m)}
+        <div class="space-y-2">
                                 <div class="flex items-center justify-between">
                                     <span class="bg-brand-light text-brand-primary text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">${m.type}</span>
                                     <span class="text-[11px] font-bold text-amber-500"><i class="fa-solid fa-star"></i> 5.0</span>
@@ -2241,9 +2355,10 @@ async function handleUpload(event) {
                 if (approved.length === 0) {
                     homeGrid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-brand-border text-center text-xs text-brand-muted">Hiện chưa có học liệu mẫu nào trong hệ thống. Thầy/cô hãy đóng góp học liệu đầu tiên nhé!</div>`;
                 } else {
-                    homeGrid.innerHTML = approved.slice(0, 3).map(m => `
-                        <div class="bg-white rounded-card border border-brand-border p-5 shadow-xs hover:shadow-card-hover transition flex flex-col justify-between space-y-3">
-                            <div class="space-y-2">
+                   homeGrid.innerHTML = approved.slice(0, 3).map(m => `
+    <div class="bg-white rounded-card border border-brand-border p-5 shadow-xs hover:shadow-card-hover transition flex flex-col justify-between space-y-3">
+        ${getMaterialCoverHTML(m)}
+        <div class="space-y-2">
                                 <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Chủ đề ${m.topic} • ${m.type}</span>
                                 <h3 class="font-bold text-brand-text text-sm line-clamp-2">${m.title}</h3>
                                 <p class="text-xs text-brand-muted line-clamp-2">${m.desc}</p>
