@@ -1098,6 +1098,133 @@
         </div>
     </div>
 
+<!-- MODAL CHỈNH SỬA HỌC LIỆU - ADMIN -->
+<div id="editMaterialModal"
+     class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl relative text-left max-h-[90vh] overflow-y-auto">
+
+        <button type="button"
+                onclick="closeModal('editMaterialModal')"
+                class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-pen-to-square"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-base text-slate-900">
+                    Chỉnh sửa học liệu
+                </h3>
+                <p class="text-xs text-slate-500">
+                    Chỉ dành cho quản trị viên hệ thống
+                </p>
+            </div>
+        </div>
+
+        <form onsubmit="saveMaterialEdit(event)" class="space-y-3.5">
+
+            <input type="hidden" id="editMaterialId">
+
+            <div>
+                <label class="block text-xs font-semibold mb-1">Tên học liệu</label>
+                <input type="text" id="editTitle" required
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Mạch chủ đề</label>
+                    <select id="editTopic"
+                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
+                        <option value="1">1. Làm quen và kết bạn</option>
+                        <option value="2">2. Xây dựng & duy trì tình bạn</option>
+                        <option value="3">3. Cảm thông & giúp đỡ người khác</option>
+                        <option value="4">4. Giao tiếp & hợp tác học tập</option>
+                        <option value="5">5. Lịch sự (Cảm ơn, xin lỗi)</option>
+                        <option value="6">6. Ứng xử đời sống</option>
+                        <option value="7">7. Bảo vệ bản thân</option>
+                        <option value="khac">Khác</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Loại tài nguyên</label>
+                    <select id="editType"
+                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
+                        <option value="video">Video bài giảng</option>
+                        <option value="truyentranh">Truyện tranh / Sách đọc</option>
+                        <option value="game">Trò chơi tương tác</option>
+                        <option value="sheet">Phiếu bài tập</option>
+                        <option value="giaovien">Giáo án mẫu sư phạm</option>
+                        <option value="khac">Khác</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Đối tượng áp dụng</label>
+                    <select id="editTarget"
+                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
+                        <option value="Toàn cấp Tiểu học (Lớp 1 - 5)">Toàn cấp Tiểu học (Lớp 1 - 5)</option>
+                        <option value="Khối Lớp 1 - Lớp 2">Khối Lớp 1 - Lớp 2</option>
+                        <option value="Khối Lớp 3">Khối Lớp 3</option>
+                        <option value="Khối Lớp 4 - Lớp 5">Khối Lớp 4 - Lớp 5</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold mb-1">Mô tả tổng quan</label>
+                <textarea id="editDesc" rows="3" required
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold mb-1">Mục tiêu sư phạm</label>
+                <textarea id="editGoal" rows="3" required
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold mb-1">Hướng dẫn sử dụng</label>
+                <textarea id="editUsage" rows="3" required
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold mb-1">Liên kết học liệu</label>
+                <input type="url" id="editLink"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold mb-1">Liên kết ảnh bìa</label>
+                <input type="url" id="editCover"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs">
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button type="button"
+                        onclick="closeModal('editMaterialModal')"
+                        class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-xs cursor-pointer">
+                    Hủy
+                </button>
+
+                <button type="submit"
+                        class="flex-1 bg-purple-700 hover:bg-purple-800 text-white font-bold py-3 rounded-xl text-xs cursor-pointer">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i>
+                    Lưu thay đổi
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
     <!-- MODAL ĐĂNG NHẬP ADMIN BẢO MẬT -->
     <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl relative text-left">
@@ -1462,6 +1589,110 @@ async function updateMaterialStatus(materialId, nextStatus) {
         );
     }
 }
+        
+// MỞ CỬA SỔ CHỈNH SỬA HỌC LIỆU
+function openEditMaterialModal(materialId) {
+
+    if (!isAdminLoggedIn) {
+        showToast('Bạn cần đăng nhập Admin!', 'warning');
+        return;
+    }
+
+    const material = myUploadedMaterials.find(
+        item => item.id === materialId
+    );
+
+    if (!material) {
+        showToast('Không tìm thấy học liệu!', 'error');
+        return;
+    }
+
+    document.getElementById('editMaterialId').value = material.id;
+    document.getElementById('editTitle').value = material.title || '';
+    document.getElementById('editTopic').value = material.topic || '1';
+    document.getElementById('editType').value = material.type || 'khac';
+    document.getElementById('editTarget').value = material.target || '';
+    document.getElementById('editDesc').value = material.desc || '';
+    document.getElementById('editGoal').value = material.goal || '';
+    document.getElementById('editUsage').value = material.usage || '';
+    document.getElementById('editLink').value = material.link || '';
+    document.getElementById('editCover').value = material.coverImage || '';
+
+    openModal('editMaterialModal');
+}
+
+
+// LƯU THAY ĐỔI HỌC LIỆU
+async function saveMaterialEdit(event) {
+
+    event.preventDefault();
+
+    if (!isAdminLoggedIn) {
+        showToast('Bạn không có quyền chỉnh sửa!', 'error');
+        return;
+    }
+
+    const materialId = document.getElementById('editMaterialId').value;
+
+    const material = myUploadedMaterials.find(
+        item => item.id === materialId
+    );
+
+    if (!material) {
+        showToast('Không tìm thấy học liệu!', 'error');
+        return;
+    }
+
+    // Lưu bản cũ để khôi phục nếu Firebase báo lỗi
+    const oldMaterial = { ...material };
+
+    // Cập nhật thông tin
+    material.title = document.getElementById('editTitle').value.trim();
+    material.topic = document.getElementById('editTopic').value;
+    material.type = document.getElementById('editType').value;
+    material.target = document.getElementById('editTarget').value;
+    material.desc = document.getElementById('editDesc').value.trim();
+    material.goal = document.getElementById('editGoal').value.trim();
+    material.usage = document.getElementById('editUsage').value.trim();
+    material.link = document.getElementById('editLink').value.trim();
+    material.coverImage = document.getElementById('editCover').value.trim();
+
+    material.updatedAt = new Date().toISOString();
+    material.updatedBy = 'Admin';
+
+    try {
+
+        if (typeof window.firebaseSaveMaterials !== 'function') {
+            throw new Error('Firebase chưa sẵn sàng!');
+        }
+
+        await window.firebaseSaveMaterials(myUploadedMaterials);
+
+        renderAdminDashboard();
+        renderPublicMaterials();
+        renderMyUploadedList();
+
+        closeModal('editMaterialModal');
+
+        showToast(
+            'Đã cập nhật học liệu thành công!',
+            'success'
+        );
+
+    } catch (error) {
+
+        // Khôi phục dữ liệu ban đầu nếu lưu thất bại
+        Object.assign(material, oldMaterial);
+
+        console.error('Lỗi chỉnh sửa học liệu:', error);
+
+        showToast(
+            'Không thể lưu thay đổi lên Firebase!',
+            'error'
+        );
+    }
+}
+
         function installPWAApp() {
             if (deferredPrompt) {
                 deferredPrompt.prompt();
@@ -2066,6 +2297,10 @@ async function addConfessionComment(event, postId) {
                             <button onclick="openDetailModal('${m.title.replace(/'/g, "\\'")}', '${m.type}', '${m.topic}', '${m.author.replace(/'/g, "\\'")}', '5.0', ${m.downloads}, '${m.link}', '${(m.goal || '').replace(/'/g, "\\'")}', '${(m.usage || '').replace(/'/g, "\\'")}', '${(m.desc || '').replace(/'/g, "\\'")}', '${(m.target || '').replace(/'/g, "\\'")}')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">
                                 <i class="fa-solid fa-eye mr-1 text-brand-primary"></i> Xem chi tiết
                             </button>
+                            <button onclick="openEditMaterialModal('${m.id}')"
+    class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer shadow-xs">
+    <i class="fa-solid fa-pen-to-square mr-1"></i> Chỉnh sửa
+</button>
                             ${m.approvalStatus !== 'approved' ? `
                                 <button onclick="updateMaterialStatus('${m.id}', 'approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer shadow-xs">
                                     <i class="fa-solid fa-check mr-1"></i> Duyệt bài
