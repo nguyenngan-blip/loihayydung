@@ -1664,8 +1664,8 @@ async function updateMaterialStatus(materialId, nextStatus) {
     }
 
     const material = myUploadedMaterials.find(
-        item => item.id === materialId
-    );
+    item => String(item.id) === String(materialId)
+);
 
     if (!material) {
         showToast('Không tìm thấy học liệu!', 'error');
@@ -1945,47 +1945,40 @@ async function saveMaterialEdit(event) {
 
 
 function openMaterialById(materialId) {
-    const m = (myUploadedMaterials || []).find(
+    const material = (myUploadedMaterials || []).find(
         item => String(item.id) === String(materialId)
     );
 
-    if (!m) {
-        showToast('Không tìm thấy học liệu trong Firebase!', 'error');
+    if (!material) {
+        showToast('Không tìm thấy học liệu!', 'error');
         return;
     }
 
-    // Ưu tiên link trực tuyến, sau đó mới đến link tệp tải lên
-    const resourceLink =
-        m.link ||
-        m.url ||
-        m.resourceUrl ||
-        m.materialLink ||
-        m.fileUrl ||
-        '';
-
     openDetailModal(
-        m.title || '',
-        m.type || '',
-        m.topic || '',
-        m.author || '',
-        '5.0',
-        m.downloads || 0,
-        resourceLink,
-        m.goal || '',
-        m.usage || '',
-        m.desc || '',
-        m.target || ''
-    );
-}
-
+    m.title || '',
+    m.type || '',
+    m.topic || '',
+    m.author || '',
+    '5.0',
+    m.downloads || 0,
+    m.link || m.url || m.resourceUrl || m.materialLink || m.fileUrl || '',
+    m.goal || '',
+    m.usage || '',
+    m.desc || '',
+    m.target || '',
+    m.id
+);
 
 function openDetailModal(
     title, category, topic, author, rating, downloads,
-    linkUrl = '', goal = '', usage = '', desc = '', target = ''
+    linkUrl = '', goal = '', usage = '', desc = '',
+    target = '', materialId = ''
 ) {
     // Tìm học liệu đã lưu, không thay đổi dữ liệu Firebase
-   const storedMaterial = (myUploadedMaterials || []).find(item =>
-    item.title === title && item.author === author
+const storedMaterial = (myUploadedMaterials || []).find(item =>
+    materialId
+        ? String(item.id) === String(materialId)
+        : item.title === title && item.author === author
 );
 
 const fileUrl = storedMaterial?.fileUrl || '';
@@ -1998,10 +1991,12 @@ currentDetailLink =
     storedMaterial?.materialLink ||
     fileUrl ||
     '';
-    const fileName = storedMaterial?.fileName || '';
-    const mime = (storedMaterial?.fileMimeType || '').toLowerCase();
 
-    currentDetailLink = fileUrl || linkUrl || '';
+const fileName = storedMaterial?.fileName || '';
+const mime = (storedMaterial?.fileMimeType || '').toLowerCase();
+
+const fileName = storedMaterial?.fileName || '';
+const mime = (storedMaterial?.fileMimeType || '').toLowerCase();
 
     const previewBox = document.getElementById('modalPreviewBox');
 
@@ -2041,7 +2036,12 @@ currentDetailLink =
         }
 
         const host = url.hostname.toLowerCase();
-        const path = url.pathname.toLowerCase();
+
+// Giữ nguyên chữ hoa, chữ thường của đường dẫn
+const path = url.pathname;
+
+// Chỉ chuyển chữ thường khi cần so sánh phần mở rộng
+const lowerPath = path.toLowerCase();
         const ext = (
             fileName.split('.').pop() ||
             path.split('.').pop() ||
@@ -2067,16 +2067,30 @@ currentDetailLink =
         }
 
         // 2. GOOGLE DRIVE
-        else if (host === 'drive.google.com') {
-            const id = path.match(/\/file\/d\/([^/]+)/)?.[1] ||
-                       url.searchParams.get('id');
+     // GOOGLE DRIVE
+else if (
+    host === 'drive.google.com' ||
+    host === 'drive.usercontent.google.com'
+) {
+    const id =
+        path.match(/\/file\/d\/([^/]+)/)?.[1] ||
+        url.searchParams.get('id');
 
-            if (id) {
-                embedUrl = `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`;
-                previewHTML = `<iframe src="${embedUrl}" class="w-full rounded-xl"
-                    style="height:560px" allowfullscreen></iframe>`;
-            }
-        }
+    if (id) {
+        embedUrl =
+            `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`;
+
+        previewHTML = `
+            <iframe
+                src="${embedUrl}"
+                class="w-full rounded-xl"
+                style="height:560px"
+                allow="autoplay"
+                allowfullscreen>
+            </iframe>
+        `;
+    }
+}
 
         // 3. GOOGLE DOCS / SHEETS / SLIDES
         else if (host === 'docs.google.com') {
@@ -2684,8 +2698,13 @@ async function addConfessionComment(event, postId) {
                             <p class="text-slate-700 text-[11px]"><strong>Cách sử dụng:</strong> ${m.usage || 'Chưa cập nhật'}</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
-                            <button onclick="openMaterialById('${m.id}')".replace(/'/g, "\\'")}', '${m.type}', '${m.topic}', '${m.author.replace(/'/g, "\\'")}', '5.0', ${m.downloads}, '${m.link}', '${(m.goal || '').replace(/'/g, "\\'")}', '${(m.usage || '').replace(/'/g, "\\'")}', '${(m.desc || '').replace(/'/g, "\\'")}', '${(m.target || '').replace(/'/g, "\\'")}')" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">
-                                <i class="fa-solid fa-eye mr-1 text-brand-primary"></i> Xem chi tiết
+                            <button
+    type="button"
+    onclick="openMaterialById('${m.id}')"
+    class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">
+    <i class="fa-solid fa-eye mr-1 text-brand-primary"></i>
+    Xem chi tiết
+</button>
                             </button>
                             <button onclick="openEditMaterialModal('${m.id}')"
     class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer shadow-xs">
