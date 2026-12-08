@@ -1821,29 +1821,167 @@ function openDetailModal(title, category, topic, author, rating, downloads, link
 
     document.getElementById('modalUsageText').innerHTML =
         `<strong>Hướng dẫn sử dụng:</strong> ${usage || 'Chưa cập nhật.'}`;
+const previewBox = document.getElementById('modalPreviewBox');
+previewBox.innerHTML = '';
 
-    const previewBox = document.getElementById('modalPreviewBox');
+const rawLink = typeof linkUrl === 'string' ? linkUrl.trim() : '';
 
-    // Kiểm tra đường link
-    let url;
-
+if (!rawLink) {
+    previewBox.innerHTML = `
+        <div class="p-5 text-center bg-slate-100 rounded-xl">
+            <i class="fa-solid fa-link-slash text-3xl text-slate-400 mb-2"></i>
+            <p class="text-sm text-slate-500">
+                Học liệu này chưa có liên kết xem trước.
+            </p>
+        </div>
+    `;
+} else {
     try {
-        url = new URL(currentDetailLink);
+        const url = new URL(rawLink);
 
         if (!['http:', 'https:'].includes(url.protocol)) {
-            throw new Error('Đường link không hợp lệ');
+            throw new Error('Liên kết không hợp lệ');
         }
-    } catch (error) {
+
+        let previewUrl = url.href;
+        let previewHTML = '';
+
+        // 1. YOUTUBE
+        if (url.hostname.includes('youtube.com') ||
+            url.hostname.includes('youtu.be')) {
+
+            let videoId = '';
+
+            if (url.hostname.includes('youtu.be')) {
+                videoId = url.pathname.split('/').filter(Boolean)[0];
+            } else {
+                videoId = url.searchParams.get('v') || '';
+
+                if (!videoId) {
+                    const parts = url.pathname.split('/').filter(Boolean);
+                    if (['shorts', 'embed', 'live'].includes(parts[0])) {
+                        videoId = parts[1] || '';
+                    }
+                }
+            }
+
+            if (videoId) {
+                previewUrl = `https://www.youtube.com/embed/${videoId}`;
+                previewHTML = `
+                    <iframe src="${previewUrl}"
+                        class="w-full aspect-video rounded-xl"
+                        allowfullscreen
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+                    </iframe>
+                `;
+            }
+        }
+
+        // 2. GOOGLE DRIVE
+        else if (url.hostname.includes('drive.google.com')) {
+            let fileId = '';
+
+            const match = url.pathname.match(/\/file\/d\/([^/]+)/);
+            fileId = match
+                ? match[1]
+                : (url.searchParams.get('id') || '');
+
+            if (fileId) {
+                previewUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+
+                previewHTML = `
+                    <iframe src="${previewUrl}"
+                        class="w-full aspect-video rounded-xl"
+                        allow="autoplay"
+                        allowfullscreen>
+                    </iframe>
+                `;
+            }
+        }
+
+        // 3. GOOGLE DOCS / SHEETS / SLIDES
+        else if (url.hostname.includes('docs.google.com')) {
+            const match = url.pathname.match(
+                /\/(document|spreadsheets|presentation)\/d\/([^/]+)/
+            );
+
+            if (match) {
+                previewUrl = `https://docs.google.com/${match[1]}/d/${match[2]}/preview`;
+
+                previewHTML = `
+                    <iframe src="${previewUrl}"
+                        class="w-full aspect-video rounded-xl"
+                        allowfullscreen>
+                    </iframe>
+                `;
+            }
+        }
+
+        // 4. PDF
+        if (!previewHTML && /\.pdf$/i.test(url.pathname)) {
+            previewHTML = `
+                <iframe src="${url.href}"
+                    class="w-full rounded-xl"
+                    style="height:550px"
+                    title="Xem trước tài liệu PDF">
+                </iframe>
+            `;
+        }
+
+        // 5. VIDEO MP4 / WEBM / OGG
+        if (!previewHTML && /\.(mp4|webm|ogg)$/i.test(url.pathname)) {
+            previewHTML = `
+                <video controls class="w-full rounded-xl"
+                    style="max-height:500px">
+                    <source src="${url.href}">
+                    Trình duyệt không hỗ trợ phát video.
+                </video>
+            `;
+        }
+
+        // 6. ẢNH
+        if (!previewHTML && /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(url.pathname)) {
+            previewHTML = `
+                <img src="${url.href}"
+                    class="w-full max-h-[500px] object-contain rounded-xl"
+                    alt="Hình ảnh học liệu">
+            `;
+        }
+
+        // 7. CÁC WEBSITE KHÁC: WORDWALL, CANVA...
+        if (!previewHTML) {
+            previewHTML = `
+                <iframe src="${url.href}"
+                    class="w-full rounded-xl"
+                    style="height:500px"
+                    allowfullscreen
+                    title="Xem trước học liệu trực tuyến">
+                </iframe>
+            `;
+        }
+
         previewBox.innerHTML = `
-            <div class="p-8 text-center text-white">
-                <i class="fa-solid fa-link-slash text-4xl mb-3"></i>
-                <p class="font-bold">Chưa có liên kết xem trước</p>
-                <p class="text-xs text-slate-400 mt-2">
-                    Học liệu chưa được cung cấp đường dẫn hợp lệ.
-                </p>
+            <div class="bg-slate-100 rounded-xl p-2">
+                ${previewHTML}
+            </div>
+            <div class="pt-3 text-right">
+                <a href="${url.href}" target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-brand-primary text-xs font-semibold hover:underline">
+                    Mở học liệu trong tab mới
+                    <i class="fa-solid fa-external-link-alt ml-1"></i>
+                </a>
             </div>
         `;
 
+    } catch (error) {
+        previewBox.innerHTML = `
+            <div class="p-4 bg-red-50 text-red-600 rounded-xl text-sm">
+                Không thể xem trước liên kết này. Vui lòng kiểm tra lại đường dẫn.
+            </div>
+        `;
+    }
+}
         openModal('detailModal');
         return;
     }
@@ -2566,7 +2704,20 @@ async function handleUpload(event) {
     const usage = document.getElementById('upUsage').value.trim();
     const topic = document.getElementById('upTopic').value;
     const type = document.getElementById('upType').value;
-    const link = document.getElementById('upLink').value.trim();
+  const link = document.getElementById('upLink').value.trim();
+
+if (link) {
+    try {
+        const checkedUrl = new URL(link);
+
+        if (!['http:', 'https:'].includes(checkedUrl.protocol)) {
+            throw new Error('URL không hợp lệ');
+        }
+    } catch (error) {
+        showToast('Liên kết học liệu không hợp lệ!', 'warning');
+        return;
+    }
+}
     const coverImage = document.getElementById('upCover').value.trim();
 
     const initialApproval = isAdminLoggedIn ? 'approved' : 'pending';
