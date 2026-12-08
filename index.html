@@ -1795,85 +1795,222 @@ if (!editCoverFile) {
             if (m) m.classList.add('hidden');
         }
 
-        function openDetailModal(title, category, topic, author, rating, downloads, linkUrl = '', goal = '', usage = '', desc = '', target = '') {
-            currentDetailLink = typeof linkUrl === 'string'
-    ? linkUrl.trim()
-    : '';
-            document.getElementById('modalTitle').innerText = title;
-            document.getElementById('modalCategory').innerText = category;
-            document.getElementById('modalAuthor').innerText = 'Tác giả: ' + author;
-            document.getElementById('modalRating').innerText = rating;
-            document.getElementById('modalDownloadCount').innerHTML = `<i class="fa-solid fa-download mr-1 text-brand-primary"></i> ${downloads} lượt tải`;
-            document.getElementById('modalDescText').innerHTML = `<strong>Mô tả tổng quan:</strong> ${desc || 'Tài nguyên học liệu số trực quan sinh động hỗ trợ giờ học kỹ năng giao tiếp tiểu học.'}`;
-            document.getElementById('modalGoalText').innerHTML = `<strong>Mục tiêu sư phạm:</strong> ${goal || 'Giúp học sinh nắm vững các nguyên tắc giao tiếp lịch sự và xây dựng mối quan hệ bạn bè đoàn kết.'}`;
-            document.getElementById('modalTargetText').innerHTML = `<strong>Đối tượng áp dụng:</strong> ${target || 'Toàn cấp Tiểu học (Lớp 1 - Lớp 5)'}`;
-            document.getElementById('modalUsageText').innerHTML = `<strong>Hướng dẫn cách sử dụng:</strong> ${usage || 'Giáo viên trình chiếu học liệu trong hoạt động khởi động hoặc luyện tập, tổ chức cho học sinh thảo luận nhóm và đóng vai xử lý tình huống.'}`;
-            
-            const previewBox = document.getElementById('modalPreviewBox');
-           if (linkUrl && (
-    linkUrl.includes('youtube.com') ||
-    linkUrl.includes('youtu.be') ||
-    linkUrl.includes('drive.google.com')
-)) {
-    let embedUrl = linkUrl.trim();
+       
+function openDetailModal(title, category, topic, author, rating, downloads, linkUrl = '', goal = '', usage = '', desc = '', target = '') {
 
-    // Chuyển link YouTube sang dạng nhúng
-    if (embedUrl.includes('youtube.com/watch?v=')) {
-        const videoId = new URL(embedUrl).searchParams.get('v');
-        embedUrl = `https://www.youtube.com/embed/${videoId}`;
-    } 
-    else if (embedUrl.includes('youtu.be/')) {
-        const videoId = new URL(embedUrl).pathname.split('/').filter(Boolean)[0];
-        embedUrl = `https://www.youtube.com/embed/${videoId}`;
+    currentDetailLink = typeof linkUrl === 'string'
+        ? linkUrl.trim()
+        : '';
+
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('modalCategory').innerText = category;
+    document.getElementById('modalAuthor').innerText = 'Tác giả: ' + author;
+    document.getElementById('modalRating').innerText = rating;
+
+    document.getElementById('modalDownloadCount').innerHTML =
+        `<i class="fa-solid fa-download mr-1 text-brand-primary"></i> ${downloads} lượt tải`;
+
+    document.getElementById('modalDescText').innerHTML =
+        `<strong>Mô tả tổng quan:</strong> ${desc || 'Chưa có mô tả.'}`;
+
+    document.getElementById('modalGoalText').innerHTML =
+        `<strong>Mục tiêu sư phạm:</strong> ${goal || 'Chưa cập nhật.'}`;
+
+    document.getElementById('modalTargetText').innerHTML =
+        `<strong>Đối tượng áp dụng:</strong> ${target || 'Toàn cấp Tiểu học.'}`;
+
+    document.getElementById('modalUsageText').innerHTML =
+        `<strong>Hướng dẫn sử dụng:</strong> ${usage || 'Chưa cập nhật.'}`;
+
+    const previewBox = document.getElementById('modalPreviewBox');
+
+    // Kiểm tra đường link
+    let url;
+
+    try {
+        url = new URL(currentDetailLink);
+
+        if (!['http:', 'https:'].includes(url.protocol)) {
+            throw new Error('Đường link không hợp lệ');
+        }
+    } catch (error) {
+        previewBox.innerHTML = `
+            <div class="p-8 text-center text-white">
+                <i class="fa-solid fa-link-slash text-4xl mb-3"></i>
+                <p class="font-bold">Chưa có liên kết xem trước</p>
+                <p class="text-xs text-slate-400 mt-2">
+                    Học liệu chưa được cung cấp đường dẫn hợp lệ.
+                </p>
+            </div>
+        `;
+
+        openModal('detailModal');
+        return;
     }
 
-    // Chuyển link Google Drive sang dạng xem trước
-    else if (embedUrl.includes('drive.google.com')) {
-        const url = new URL(embedUrl);
-        let fileId = '';
+    const originalLink = url.href;
+    const host = url.hostname.toLowerCase();
+    const path = url.pathname.toLowerCase();
 
-        const match = url.pathname.match(/\/file\/d\/([^/]+)/);
+    let previewHTML = '';
 
-        if (match) {
-            fileId = match[1];
+    // 1. YOUTUBE
+    if (host.includes('youtube.com') || host === 'youtu.be') {
+
+        let videoId = '';
+
+        if (host === 'youtu.be') {
+            videoId = path.split('/').filter(Boolean)[0];
         } else {
-            fileId = url.searchParams.get('id') || '';
+            videoId = url.searchParams.get('v') ||
+                path.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1] || '';
         }
+
+        if (videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+            previewHTML = `
+                <div class="aspect-video rounded-xl overflow-hidden">
+                    <iframe
+                        src="https://www.youtube.com/embed/${videoId}"
+                        class="w-full h-full"
+                        allowfullscreen
+                        loading="lazy"
+                        title="Video học liệu">
+                    </iframe>
+                </div>
+            `;
+        }
+    }
+
+    // 2. GOOGLE DRIVE
+    else if (host === 'drive.google.com') {
+
+        const fileId =
+            url.pathname.match(/\/file\/d\/([^/]+)/)?.[1] ||
+            url.searchParams.get('id');
 
         if (fileId) {
-            embedUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+            previewHTML = `
+                <div class="aspect-video rounded-xl overflow-hidden">
+                    <iframe
+                        src="https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview"
+                        class="w-full h-full"
+                        allow="autoplay"
+                        loading="lazy"
+                        title="Xem trước Google Drive">
+                    </iframe>
+                </div>
+            `;
         }
     }
-                previewBox.innerHTML = `
-                    <div class="aspect-video bg-slate-800 rounded-lg overflow-hidden border border-slate-700">
-                        <iframe src="${embedUrl}" class="w-full h-full border-0" allowfullscreen></iframe>
-                    </div>
-                    <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-                        <span>* Nhúng liên kết trực tuyến</span>
-                        <a href="${linkUrl}" target="_blank" rel="noopener noreferrer" class="text-brand-sky hover:underline font-semibold flex items-center gap-1">
-                            Mở liên kết gốc trong tab mới <i class="fa-solid fa-external-link-alt text-[10px]"></i>
-                        </a>
-                    </div>
-                `;
-            } else {
-                previewBox.innerHTML = `
-                    <div class="aspect-video bg-slate-800 rounded-lg flex flex-col items-center justify-center p-4 border border-slate-700 relative overflow-hidden">
-                        <video controls preload="none" class="w-full h-full object-contain rounded-md" poster="https://placehold.co/600x400/0284C7/ffffff?text=Video+Preview">
-                            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
-                            Trình duyệt không hỗ trợ thẻ video.
-                        </video>
-                    </div>
-                    <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-                        <span>* Video không tự phát (yêu cầu bấm phát)</span>
-                        <a href="${linkUrl || '#'}" target="_blank" rel="noopener noreferrer" class="text-brand-sky hover:underline font-semibold flex items-center gap-1">
-                            Mở liên kết học liệu gốc <i class="fa-solid fa-external-link-alt text-[10px]"></i>
-                        </a>
-                    </div>
-                `;
-            }
 
-            openModal('detailModal');
+    // 3. GOOGLE DOCS
+    else if (host === 'docs.google.com') {
+
+        const fileId = url.pathname.match(/\/d\/([^/]+)/)?.[1];
+
+        if (fileId) {
+            previewHTML = `
+                <div class="h-[550px] rounded-xl overflow-hidden bg-white">
+                    <iframe
+                        src="https://docs.google.com/document/d/${encodeURIComponent(fileId)}/preview"
+                        class="w-full h-full"
+                        loading="lazy"
+                        title="Xem trước tài liệu Google">
+                    </iframe>
+                </div>
+            `;
         }
+    }
+
+    // 4. FILE PDF
+    else if (path.endsWith('.pdf')) {
+
+        previewHTML = `
+            <div class="h-[550px] rounded-xl overflow-hidden bg-white">
+                <iframe
+                    src="${originalLink}"
+                    class="w-full h-full"
+                    loading="lazy"
+                    title="Xem trước PDF">
+                </iframe>
+            </div>
+        `;
+    }
+
+    // 5. VIDEO MP4, WEBM, OGG
+    else if (/\.(mp4|webm|ogg)$/i.test(path)) {
+
+        previewHTML = `
+            <div class="aspect-video bg-black rounded-xl overflow-hidden">
+                <video
+                    controls
+                    preload="metadata"
+                    class="w-full h-full object-contain">
+                    <source src="${originalLink}">
+                    Trình duyệt không hỗ trợ video.
+                </video>
+            </div>
+        `;
+    }
+
+    // 6. HÌNH ẢNH
+    else if (/\.(jpg|jpeg|png|gif|webp|svg)$/i.test(path)) {
+
+        previewHTML = `
+            <div class="max-h-[550px] overflow-auto rounded-xl bg-white p-2">
+                <img
+                    src="${originalLink}"
+                    class="max-w-full max-h-[520px] mx-auto object-contain"
+                    alt="Hình ảnh học liệu">
+            </div>
+        `;
+    }
+
+    // 7. WEBSITE, TRÒ CHƠI TƯƠNG TÁC, CÁC LINK KHÁC
+    if (!previewHTML) {
+
+        previewHTML = `
+            <div class="aspect-video rounded-xl overflow-hidden bg-white">
+                <iframe
+                    src="${originalLink}"
+                    class="w-full h-full border-0"
+                    loading="lazy"
+                    allowfullscreen
+                    title="Xem trước học liệu trực tuyến">
+                </iframe>
+            </div>
+
+            <p class="text-xs text-amber-300 mt-2">
+                Nếu trang web không cho phép nhúng,
+                hãy chọn Mở liên kết gốc.
+            </p>
+        `;
+    }
+
+    previewBox.innerHTML = `
+        <div class="space-y-3">
+            ${previewHTML}
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <span class="text-[11px] text-slate-400">
+                    <i class="fa-solid fa-eye mr-1"></i>
+                    Xem trước học liệu
+                </span>
+
+                <a
+                    href="${originalLink}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-brand-sky hover:underline font-semibold text-xs">
+                    <i class="fa-solid fa-external-link-alt mr-1"></i>
+                    Mở liên kết gốc
+                </a>
+            </div>
+        </div>
+    `;
+
+    openModal('detailModal');
+}
 
         function toggleLikeModal() {
             const likeNum = document.getElementById('likeNum');
