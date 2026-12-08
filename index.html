@@ -2002,8 +2002,6 @@ function openDetailModal(
 
     const fileName = storedMaterial?.fileName || '';
     const mime = (storedMaterial?.fileMimeType || '').toLowerCase();
-const fileName = storedMaterial?.fileName || '';
-const mime = (storedMaterial?.fileMimeType || '').toLowerCase();
 
     const previewBox = document.getElementById('modalPreviewBox');
 
@@ -2705,15 +2703,16 @@ async function addConfessionComment(event, postId) {
                             <p class="text-slate-700 text-[11px]"><strong>Cách sử dụng:</strong> ${m.usage || 'Chưa cập nhật'}</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
-                            <button
-   <button
+                            
+<button
     type="button"
     onclick="openMaterialById(this.dataset.id)"
     data-id="${m.id}"
     class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">
     <i class="fa-solid fa-eye mr-1 text-brand-primary"></i>
     Xem chi tiết
-</button>  </button>
+</button>
+
                             <button onclick="openEditMaterialModal('${m.id}')"
     class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer shadow-xs">
     <i class="fa-solid fa-pen-to-square mr-1"></i> Chỉnh sửa
