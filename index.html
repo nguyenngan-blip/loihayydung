@@ -1049,8 +1049,16 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-brand-text mb-1">Tải tệp học liệu lên (PDF, DOCX, MP4 - tối đa 50MB)</label>
-                    <input type="file" id="upFile" class="w-full text-xs text-brand-muted file:mr-4 file:py-2 file:px-4 file:rounded-btn file:border-0 file:text-xs file:font-semibold file:bg-brand-light file:text-brand-primary hover:file:bg-brand-border">
-                </div>
+                   <input
+    type="file"
+    id="upFile"
+    accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.mp4,.webm,.ogg,.jpg,.jpeg,.png,.gif,.webp"
+    class="w-full text-xs text-brand-muted file:mr-4 file:py-2 file:px-4 file:rounded-btn file:border-0 file:text-xs file:font-semibold file:bg-brand-light file:text-brand-primary hover:file:bg-brand-border"
+>
+
+<p class="text-[10px] text-slate-500 mt-1">
+    Hỗ trợ PDF, Word, PowerPoint, Excel, video MP4 và hình ảnh. Tối đa 50MB.
+</p>
 
                 <button type="submit" class="w-full bg-brand-primary hover:bg-brand-deep text-white font-bold py-3 rounded-btn text-xs shadow-soft transition cursor-pointer">
                     Xác nhận đóng góp học liệu
@@ -1212,7 +1220,23 @@
             </div>
 
             <div>
-               
+  <!-- THAY TỆP HỌC LIỆU -->
+<div>
+    <label class="block text-xs font-semibold mb-1">
+        Thay thế tệp học liệu (nếu cần)
+    </label>
+
+    <input
+        type="file"
+        id="editFile"
+        accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.mp4,.webm,.ogg,.jpg,.jpeg,.png,.gif,.webp"
+        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs"
+    >
+
+    <p class="text-[10px] text-slate-500 mt-1">
+        Để trống nếu muốn giữ tệp học liệu hiện tại. Dung lượng tối đa 50MB.
+    </p>
+</div>             
 <div>
     <label class="block text-xs font-semibold mb-1">
         Thay đổi ảnh bìa học liệu
@@ -1353,14 +1377,82 @@
 
     <!-- FIREBASE REALTIME DATABASE INTEGRATION -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getDatabase, ref, set, push, onValue, update } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 
+import {
+    getDatabase,
+    ref,
+    set,
+    push,
+    onValue,
+    update
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+import {
+    getStorage,
+    ref as storageRef,
+    uploadBytes,
+    getDownloadURL,
+    deleteObject
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
         const firebaseConfig = {
-            databaseURL: "https://loihayydung-default-rtdb.firebaseio.com/"
-        };
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
+    // Giữ nguyên các thông số Firebase hiện có của bạn nếu có.
+    databaseURL: "https://loihayydung-default-rtdb.firebaseio.com/",
+
+    // Thay bằng tên bucket chính xác trong Firebase Storage.
+    storageBucket: "TEN_BUCKET_CUA_BAN"
+};
+        // =====================================
+// TẢI TỆP LÊN FIREBASE STORAGE
+// =====================================
+
+window.firebaseUploadFile = async function(file, folder, materialId) {
+
+    if (!file) return null;
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    const filePath = `${folder}/${materialId}/${Date.now()}_${safeName}`;
+
+    const fileRef = storageRef(storage, filePath);
+
+    const snapshot = await uploadBytes(fileRef, file, {
+        contentType: file.type || "application/octet-stream",
+        customMetadata: {
+            originalName: file.name
+        }
+    });
+
+    const downloadURL = await getDownloadURL(snapshot.ref);
+
+    return {
+        url: downloadURL,
+        path: filePath,
+        name: file.name,
+        size: file.size,
+        mimeType: file.type || "application/octet-stream"
+    };
+};
+
+
+// =====================================
+// XÓA TỆP TRÊN FIREBASE STORAGE
+// =====================================
+
+window.firebaseDeleteFile = async function(filePath) {
+
+    if (!filePath) return;
+
+    try {
+        await deleteObject(storageRef(storage, filePath));
+    } catch (error) {
+        console.warn("Không thể xóa tệp Storage:", error);
+    }
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const storage = getStorage(app);
         window.db = db;
         window.dbRef = ref;
         window.dbSet = set;
@@ -1645,8 +1737,10 @@ function openEditMaterialModal(materialId) {
   
 // Không gán URL vào input type="file"
 const editCoverInput = document.getElementById('editCover');
-editCoverInput.value = '';
+if (editCoverInput) editCoverInput.value = '';
 
+const editFileInput = document.getElementById('editFile');
+if (editFileInput) editFileInput.value = '';
 const editCoverPreview = document.getElementById('editCoverPreview');
 
 if (material.coverImage) {
@@ -1661,8 +1755,8 @@ if (material.coverImage) {
 
 
 // LƯU THAY ĐỔI HỌC LIỆU
-async function saveMaterialEdit(event) {
 
+async function saveMaterialEdit(event) {
     event.preventDefault();
 
     if (!isAdminLoggedIn) {
@@ -1681,10 +1775,25 @@ async function saveMaterialEdit(event) {
         return;
     }
 
-    // Lưu bản cũ để khôi phục nếu Firebase báo lỗi
     const oldMaterial = { ...material };
 
-    // Cập nhật thông tin
+    const editMaterialFile =
+        document.getElementById('editFile')?.files?.[0] || null;
+
+    const editCoverFile =
+        document.getElementById('editCover')?.files?.[0] || null;
+
+    if (editMaterialFile && editMaterialFile.size > 50 * 1024 * 1024) {
+        showToast('Tệp học liệu vượt quá 50MB!', 'warning');
+        return;
+    }
+
+    if (editCoverFile && editCoverFile.size > 5 * 1024 * 1024) {
+        showToast('Ảnh bìa vượt quá 5MB!', 'warning');
+        return;
+    }
+
+    // Cập nhật thông tin văn bản
     material.title = document.getElementById('editTitle').value.trim();
     material.topic = document.getElementById('editTopic').value;
     material.type = document.getElementById('editType').value;
@@ -1693,23 +1802,60 @@ async function saveMaterialEdit(event) {
     material.goal = document.getElementById('editGoal').value.trim();
     material.usage = document.getElementById('editUsage').value.trim();
     material.link = document.getElementById('editLink').value.trim();
-   // Nếu chưa chọn ảnh mới thì giữ nguyên ảnh bìa cũ
-const editCoverFile = document.getElementById('editCover').files[0];
-
-if (!editCoverFile) {
-    material.coverImage = oldMaterial.coverImage || '';
-}
 
     material.updatedAt = new Date().toISOString();
     material.updatedBy = 'Admin';
 
-    try {
+    const oldFilePath = oldMaterial.filePath || '';
+    const oldCoverPath = oldMaterial.coverPath || '';
 
-        if (typeof window.firebaseSaveMaterials !== 'function') {
-            throw new Error('Firebase chưa sẵn sàng!');
+    try {
+        if (typeof window.firebaseUploadFile !== 'function') {
+            throw new Error('Firebase Storage chưa được khởi tạo!');
         }
 
+        if (typeof window.firebaseSaveMaterials !== 'function') {
+            throw new Error('Firebase Realtime Database chưa sẵn sàng!');
+        }
+
+        // Tải tệp học liệu mới nếu Admin đã chọn
+        if (editMaterialFile) {
+            const uploaded = await window.firebaseUploadFile(
+                editMaterialFile,
+                'materials',
+                material.id
+            );
+
+            material.fileUrl = uploaded.url;
+            material.filePath = uploaded.path;
+            material.fileName = uploaded.name;
+            material.fileSize = uploaded.size;
+            material.fileMimeType = uploaded.mimeType;
+        }
+
+        // Tải ảnh bìa mới nếu Admin đã chọn
+        if (editCoverFile) {
+            const uploadedCover = await window.firebaseUploadFile(
+                editCoverFile,
+                'covers',
+                material.id
+            );
+
+            material.coverImage = uploadedCover.url;
+            material.coverPath = uploadedCover.path;
+        }
+
+        // Lưu thông tin mới vào Database
         await window.firebaseSaveMaterials(myUploadedMaterials);
+
+        // Chỉ xóa tệp cũ sau khi lưu Database thành công
+        if (editMaterialFile && oldFilePath) {
+            await window.firebaseDeleteFile(oldFilePath);
+        }
+
+        if (editCoverFile && oldCoverPath) {
+            await window.firebaseDeleteFile(oldCoverPath);
+        }
 
         renderAdminDashboard();
         renderPublicMaterials();
@@ -1717,20 +1863,16 @@ if (!editCoverFile) {
 
         closeModal('editMaterialModal');
 
-        showToast(
-            'Đã cập nhật học liệu thành công!',
-            'success'
-        );
+        showToast('Đã cập nhật học liệu thành công!', 'success');
 
     } catch (error) {
-
-        // Khôi phục dữ liệu ban đầu nếu lưu thất bại
         Object.assign(material, oldMaterial);
 
         console.error('Lỗi chỉnh sửa học liệu:', error);
 
         showToast(
-            'Không thể lưu thay đổi lên Firebase!',
+            'Không thể cập nhật học liệu: ' +
+            (error.message || error.code || 'Lỗi không xác định'),
             'error'
         );
     }
@@ -1797,11 +1939,32 @@ if (!editCoverFile) {
 
        
 
-function openDetailModal(title, category, topic, author, rating, downloads, linkUrl = '', goal = '', usage = '', desc = '', target = '') {
 
-    currentDetailLink = typeof linkUrl === 'string'
-        ? linkUrl.trim()
-        : '';
+function openDetailModal(
+    title,
+    category,
+    topic,
+    author,
+    rating,
+    downloads,
+    linkUrl = '',
+    goal = '',
+    usage = '',
+    desc = '',
+    target = ''
+) {
+    // Tìm dữ liệu học liệu đã lưu để lấy URL Storage và loại tệp
+    const storedMaterial = myUploadedMaterials.find(item =>
+        item.title === title &&
+        item.author === author &&
+        (item.link || '') === (linkUrl || '')
+    );
+
+    const fileUrl = storedMaterial?.fileUrl || '';
+    const fileName = storedMaterial?.fileName || '';
+    const fileMimeType = (storedMaterial?.fileMimeType || '').toLowerCase();
+
+    currentDetailLink = fileUrl || linkUrl || '';
 
     document.getElementById('modalTitle').innerText = title;
     document.getElementById('modalCategory').innerText = category;
@@ -1831,10 +1994,11 @@ function openDetailModal(title, category, topic, author, rating, downloads, link
             <div class="p-5 text-center bg-slate-100 rounded-xl">
                 <i class="fa-solid fa-link-slash text-3xl text-slate-400 mb-2"></i>
                 <p class="text-sm text-slate-500">
-                    Học liệu này chưa có liên kết xem trước.
+                    Học liệu này chưa có tệp hoặc liên kết xem trước.
                 </p>
             </div>
         `;
+
         openModal('detailModal');
         return;
     }
@@ -1843,15 +2007,117 @@ function openDetailModal(title, category, topic, author, rating, downloads, link
         const url = new URL(currentDetailLink);
 
         if (!['http:', 'https:'].includes(url.protocol)) {
-            throw new Error('URL không hợp lệ');
+            throw new Error('Đường dẫn không hợp lệ!');
         }
 
         const host = url.hostname.toLowerCase();
         const path = url.pathname.toLowerCase();
+
+        // Lấy đuôi tệp từ tên gốc, không phụ thuộc URL Firebase
+        const extension = (fileName.split('.').pop() || '')
+            .toLowerCase();
+
         let previewHTML = '';
 
+        // ==================================
+        // VIDEO TẢI LÊN FIREBASE
+        // ==================================
+        if (
+            fileUrl &&
+            (
+                fileMimeType.startsWith('video/') ||
+                ['mp4', 'webm', 'ogg'].includes(extension)
+            )
+        ) {
+            previewHTML = `
+                <video
+                    controls
+                    playsinline
+                    preload="metadata"
+                    class="w-full rounded-xl bg-black"
+                    style="max-height:520px">
+
+                    <source
+                        src="${url.href}"
+                        type="${fileMimeType || 'video/mp4'}">
+
+                    Trình duyệt không hỗ trợ phát video.
+                </video>
+            `;
+        }
+
+        // ==================================
+        // PDF TẢI LÊN FIREBASE
+        // ==================================
+        else if (
+            fileUrl &&
+            (
+                fileMimeType === 'application/pdf' ||
+                extension === 'pdf'
+            )
+        ) {
+            previewHTML = `
+                <iframe
+                    src="${url.href}#toolbar=1&navpanes=0"
+                    class="w-full rounded-xl bg-white"
+                    style="height:560px"
+                    title="Xem trước PDF">
+                </iframe>
+            `;
+        }
+
+        // ==================================
+        // ẢNH TẢI LÊN FIREBASE
+        // ==================================
+        else if (
+            fileUrl &&
+            (
+                fileMimeType.startsWith('image/') ||
+                ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg']
+                    .includes(extension)
+            )
+        ) {
+            previewHTML = `
+                <img
+                    src="${url.href}"
+                    class="w-full max-h-[560px] object-contain rounded-xl bg-white"
+                    alt="Hình ảnh học liệu">
+            `;
+        }
+
+        // ==================================
+        // WORD / POWERPOINT / EXCEL
+        // ==================================
+        else if (
+            fileUrl &&
+            ['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx']
+                .includes(extension)
+        ) {
+            const officeViewer =
+                'https://docs.google.com/gview?embedded=1&url=' +
+                encodeURIComponent(url.href);
+
+            previewHTML = `
+                <iframe
+                    src="${officeViewer}"
+                    class="w-full rounded-xl bg-white"
+                    style="height:560px"
+                    title="Xem trước tài liệu Office">
+                </iframe>
+
+                <p class="text-xs text-slate-600 mt-2">
+                    Nếu tài liệu không hiển thị, hãy mở hoặc tải tệp bằng liên kết bên dưới.
+                </p>
+            `;
+        }
+
+        // ==================================
         // YOUTUBE
-        if (host.includes('youtube.com') || host === 'youtu.be') {
+        // ==================================
+        else if (
+            host.includes('youtube.com') ||
+            host === 'youtu.be'
+        ) {
             let videoId = '';
 
             if (host === 'youtu.be') {
@@ -1872,7 +2138,9 @@ function openDetailModal(title, category, topic, author, rating, downloads, link
             }
         }
 
+        // ==================================
         // GOOGLE DRIVE
+        // ==================================
         else if (host === 'drive.google.com') {
             const fileId =
                 url.pathname.match(/\/file\/d\/([^/]+)/)?.[1] ||
@@ -1890,7 +2158,9 @@ function openDetailModal(title, category, topic, author, rating, downloads, link
             }
         }
 
+        // ==================================
         // GOOGLE DOCS / SHEETS / SLIDES
+        // ==================================
         else if (host === 'docs.google.com') {
             const match = url.pathname.match(
                 /\/(document|spreadsheets|presentation)\/d\/([^/]+)/
@@ -1908,46 +2178,18 @@ function openDetailModal(title, category, topic, author, rating, downloads, link
             }
         }
 
-        // PDF
-        if (!previewHTML && /\.pdf$/i.test(path)) {
-            previewHTML = `
-                <iframe
-                    src="${url.href}"
-                    class="w-full rounded-xl"
-                    style="height:550px">
-                </iframe>
-            `;
-        }
-
-        // VIDEO
-        if (!previewHTML && /\.(mp4|webm|ogg)$/i.test(path)) {
-            previewHTML = `
-                <video controls class="w-full rounded-xl" style="max-height:500px">
-                    <source src="${url.href}">
-                    Trình duyệt không hỗ trợ phát video.
-                </video>
-            `;
-        }
-
-        // HÌNH ẢNH
-        if (!previewHTML && /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(path)) {
-            previewHTML = `
-                <img
-                    src="${url.href}"
-                    class="w-full max-h-[500px] object-contain rounded-xl"
-                    alt="Hình ảnh học liệu">
-            `;
-        }
-
-        // CÁC WEBSITE KHÁC
+        // ==================================
+        // WEBSITE KHÁC
+        // ==================================
         if (!previewHTML) {
             previewHTML = `
-                <iframe
-                    src="${url.href}"
-                    class="w-full rounded-xl"
-                    style="height:500px"
-                    allowfullscreen>
-                </iframe>
+                <div class="p-5 text-center bg-slate-100 rounded-xl">
+                    <i class="fa-solid fa-file-arrow-down text-3xl text-slate-400 mb-2"></i>
+                    <p class="text-sm text-slate-600">
+                        Chưa hỗ trợ xem trước định dạng này.
+                        Bạn có thể mở học liệu ở tab mới.
+                    </p>
+                </div>
             `;
         }
 
@@ -1955,12 +2197,15 @@ function openDetailModal(title, category, topic, author, rating, downloads, link
             <div class="bg-slate-100 rounded-xl p-2">
                 ${previewHTML}
             </div>
+
             <div class="pt-3 text-right">
-                <a href="${url.href}"
+                <a
+                    href="${url.href}"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="text-brand-primary text-xs font-semibold hover:underline">
-                    Mở học liệu trong tab mới
+
+                    Mở / Tải học liệu
                     <i class="fa-solid fa-external-link-alt ml-1"></i>
                 </a>
             </div>
@@ -1971,7 +2216,7 @@ function openDetailModal(title, category, topic, author, rating, downloads, link
 
         previewBox.innerHTML = `
             <div class="p-4 bg-red-50 text-red-600 rounded-xl text-sm">
-                Không thể xem trước liên kết này. Vui lòng kiểm tra lại đường dẫn.
+                Không thể xem trước học liệu. Vui lòng kiểm tra đường dẫn hoặc quyền truy cập.
             </div>
         `;
     }
@@ -1979,10 +2224,6 @@ function openDetailModal(title, category, topic, author, rating, downloads, link
     openModal('detailModal');
 }
 
-
-   
-
-   
 
         function toggleLikeModal() {
             const likeNum = document.getElementById('likeNum');
@@ -2528,8 +2769,11 @@ async function addConfessionComment(event, postId) {
 
 
        
+
 async function handleUpload(event) {
     event.preventDefault();
+
+    const form = event.target;
 
     const title = document.getElementById('upTitle').value.trim();
     const desc = document.getElementById('upDesc').value.trim();
@@ -2538,27 +2782,60 @@ async function handleUpload(event) {
     const usage = document.getElementById('upUsage').value.trim();
     const topic = document.getElementById('upTopic').value;
     const type = document.getElementById('upType').value;
-  const link = document.getElementById('upLink').value.trim();
+    const link = document.getElementById('upLink').value.trim();
 
-if (link) {
-    try {
-        const checkedUrl = new URL(link);
+    const materialFile = document.getElementById('upFile')?.files?.[0] || null;
+    const coverFile = document.getElementById('upCover')?.files?.[0] || null;
 
-        if (!['http:', 'https:'].includes(checkedUrl.protocol)) {
-            throw new Error('URL không hợp lệ');
+    // Kiểm tra liên kết trực tuyến
+    if (link) {
+        try {
+            const checkedUrl = new URL(link);
+
+            if (!['http:', 'https:'].includes(checkedUrl.protocol)) {
+                throw new Error('URL không hợp lệ');
+            }
+        } catch (error) {
+            showToast('Liên kết học liệu không hợp lệ!', 'warning');
+            return;
         }
-    } catch (error) {
-        showToast('Liên kết học liệu không hợp lệ!', 'warning');
+    }
+
+    // Phải có tệp hoặc liên kết
+    if (!materialFile && !link) {
+        showToast(
+            'Vui lòng chọn tệp học liệu hoặc nhập liên kết trực tuyến!',
+            'warning'
+        );
         return;
     }
-}
-    const coverImage = document.getElementById('upCover').value.trim();
+
+    // Giới hạn dung lượng
+    if (materialFile && materialFile.size > 50 * 1024 * 1024) {
+        showToast('Tệp học liệu vượt quá 50MB!', 'warning');
+        return;
+    }
+
+    if (coverFile && coverFile.size > 5 * 1024 * 1024) {
+        showToast('Ảnh bìa vượt quá 5MB!', 'warning');
+        return;
+    }
+
+    // Kiểm tra ảnh bìa
+    if (coverFile && ![
+        'image/jpeg',
+        'image/png',
+        'image/webp'
+    ].includes(coverFile.type)) {
+        showToast('Ảnh bìa chỉ hỗ trợ JPG, PNG hoặc WEBP!', 'warning');
+        return;
+    }
 
     const initialApproval = isAdminLoggedIn ? 'approved' : 'pending';
 
-    // Tạo học liệu mới
     const newMaterial = {
         id: 'mat-' + Date.now(),
+
         title: title,
         desc: desc,
         goal: goal,
@@ -2566,63 +2843,134 @@ if (link) {
         usage: usage,
         topic: topic,
         type: type,
-link: link,
-coverImage: coverImage,
-author: loggedInUser
+
+        link: link,
+
+        coverImage: '',
+        coverPath: '',
+
+        fileUrl: '',
+        filePath: '',
+        fileName: '',
+        fileSize: 0,
+        fileMimeType: '',
+
+        author: loggedInUser
             ? loggedInUser.name
-            : (isAdminLoggedIn ? 'Quản trị viên Admin' : 'Giáo viên đóng góp'),
+            : (isAdminLoggedIn
+                ? 'Quản trị viên Admin'
+                : 'Giáo viên đóng góp'),
+
         approvalStatus: initialApproval,
+
         status: isAdminLoggedIn
             ? 'Đã phê duyệt & Công khai'
             : 'Đang chờ Admin kiểm duyệt',
-        downloads: 0
+
+        downloads: 0,
+        createdAt: new Date().toISOString()
     };
 
-    // Thêm học liệu vào đầu danh sách
-    myUploadedMaterials.unshift(newMaterial);
-    hasUploaded = true;
+    const submitButton = form.querySelector('button[type="submit"]');
+    const originalButtonText = submitButton
+        ? submitButton.innerHTML
+        : '';
+
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.innerHTML =
+            '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải học liệu...';
+    }
 
     try {
-        // Lưu danh sách học liệu lên Firebase
-        await window.firebaseSaveMaterials(myUploadedMaterials);
-
-        renderMyUploadedList();
-        renderAdminDashboard();
-        renderPublicMaterials();
-
-        event.target.reset();
-        closeModal('uploadModal');
-
-        if (isAdminLoggedIn) {
-            showToast(
-                '🎉 Đã đăng tải và công khai học liệu lên hệ thống!',
-                'success'
-            );
-        } else {
-            showToast(
-                '🎉 Đóng góp học liệu thành công! Học liệu đã được gửi tới Trang Quản Trị Admin để kiểm duyệt.',
-                'success'
-            );
+        if (typeof window.firebaseUploadFile !== 'function') {
+            throw new Error('Firebase Storage chưa được khởi tạo.');
         }
 
+        if (typeof window.firebaseSaveMaterials !== 'function') {
+            throw new Error('Firebase Realtime Database chưa sẵn sàng.');
+        }
+
+        // 1. Tải tệp học liệu lên Storage
+        if (materialFile) {
+            const uploaded = await window.firebaseUploadFile(
+                materialFile,
+                'materials',
+                newMaterial.id
+            );
+
+            newMaterial.fileUrl = uploaded.url;
+            newMaterial.filePath = uploaded.path;
+            newMaterial.fileName = uploaded.name;
+            newMaterial.fileSize = uploaded.size;
+            newMaterial.fileMimeType = uploaded.mimeType;
+        }
+
+        // 2. Tải ảnh bìa lên Storage
+        if (coverFile) {
+            const uploadedCover = await window.firebaseUploadFile(
+                coverFile,
+                'covers',
+                newMaterial.id
+            );
+
+            newMaterial.coverImage = uploadedCover.url;
+            newMaterial.coverPath = uploadedCover.path;
+        }
+
+        // 3. Lưu thông tin vào Realtime Database
+        myUploadedMaterials.unshift(newMaterial);
+
+        await window.firebaseSaveMaterials(myUploadedMaterials);
+
+        hasUploaded = true;
+
+        renderMyUploadedList();
+        renderAdminDashboard();
+        renderPublicMaterials();
+
+        form.reset();
+
+        document.getElementById('upCoverPreview')?.classList.add('hidden');
+
+        const previewImage = document.getElementById('upCoverPreviewImage');
+        if (previewImage) previewImage.src = '';
+
+        closeModal('uploadModal');
+
+        showToast(
+            isAdminLoggedIn
+                ? 'Đã tải tệp lên Storage và công khai học liệu!'
+                : 'Đã tải tệp lên Storage và gửi học liệu chờ Admin kiểm duyệt!',
+            'success'
+        );
+
     } catch (error) {
-        // Xóa học liệu vừa thêm nếu Firebase lưu thất bại
+        // Nếu lưu Database thất bại, xóa bản ghi vừa thêm khỏi danh sách
         myUploadedMaterials = myUploadedMaterials.filter(
-            material => material.id !== newMaterial.id
+            item => item.id !== newMaterial.id
         );
 
         renderMyUploadedList();
         renderAdminDashboard();
         renderPublicMaterials();
 
-        console.error('Lỗi lưu học liệu lên Firebase:', error);
+        console.error('Lỗi tải/lưu học liệu:', error);
 
         showToast(
-            'Không thể lưu học liệu. Vui lòng kiểm tra kết nối Firebase!',
+            'Không thể tải học liệu. Kiểm tra Firebase Storage Rules và bucket. Chi tiết: ' +
+            (error.message || error.code || 'Lỗi không xác định'),
             'error'
         );
+
+    } finally {
+        if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalButtonText;
+        }
     }
 }
+
 
 // TẠO ẢNH BÌA CHO TỪNG LOẠI HỌC LIỆU
 function getMaterialCoverHTML(material) {
